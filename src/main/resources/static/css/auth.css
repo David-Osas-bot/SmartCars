@@ -1,0 +1,209 @@
+/*
+  SmartCars auth pages (sign in / sign up)
+  Tailwind utilities handle layout in the templates; this file holds the pieces that repeat
+  (form fields, buttons, checkbox) and the animated showcase on the left.
+  Place at: src/main/resources/static/css/auth.css
+*/
+
+:focus-visible { outline: 2px solid currentColor; outline-offset: 2px; }
+
+/* ---------- Form pieces ---------- */
+.auth-label {
+    display: block;
+    margin-bottom: .5rem;
+    font-size: 1.0625rem;
+    font-weight: 500;
+}
+
+.auth-input {
+    display: block;
+    width: 100%;
+    height: 55px;
+    padding: 0 1rem;
+    border: 1px solid #e5e5e5;
+    border-radius: .5rem;
+    background: #fff;
+    color: #171717;
+    font-size: 1.0625rem;
+    box-shadow: 0 1px 2px rgb(0 0 0 / .05);
+    transition: border-color .15s, box-shadow .15s;
+}
+.auth-input::placeholder { color: #a3a3a3; }
+.auth-input:focus { outline: none; border-color: #000; box-shadow: 0 0 0 3px rgb(0 0 0 / .1); }
+.auth-input[aria-invalid="true"] { border-color: #dc2626; }
+.auth-input[aria-invalid="true"]:focus { box-shadow: 0 0 0 3px rgb(220 38 38 / .15); }
+
+.auth-error { margin-top: .5rem; font-size: .875rem; color: #dc2626; }
+
+.auth-link {
+    font-weight: 500;
+    text-decoration: underline;
+    text-decoration-thickness: 1.5px;
+    text-underline-offset: 4px;
+    transition: opacity .15s;
+}
+.auth-link:hover { opacity: .7; }
+.auth-link-subtle { text-decoration: underline; text-underline-offset: 3px; }
+.auth-link-subtle:hover { opacity: .7; }
+
+/* Server messages (e.g. ?error after a failed sign in) */
+.auth-alert {
+    border: 1px solid #fecaca;
+    border-radius: .5rem;
+    background: #fef2f2;
+    padding: .75rem 1rem;
+    font-size: .9375rem;
+    color: #b91c1c;
+}
+.auth-alert--info { border-color: #e5e5e5; background: #f5f5f5; color: #404040; }
+
+/* ---------- Buttons ---------- */
+.auth-social {
+    display: flex;
+    height: 55px;
+    flex: 1;
+    align-items: center;
+    justify-content: center;
+    gap: .625rem;
+    border: 1px solid #e5e5e5;
+    border-radius: .5rem;
+    background: #fff;
+    font-size: 1.0625rem;
+    font-weight: 500;
+    box-shadow: 0 1px 2px rgb(0 0 0 / .05);
+    transition: background-color .15s;
+}
+.auth-social:hover { background: #f5f5f5; }
+
+.auth-submit {
+    display: flex;
+    height: 60px;
+    width: 100%;
+    align-items: center;
+    justify-content: center;
+    gap: .75rem;
+    border-radius: .5rem;
+    background: #000;
+    color: #fff;
+    font-size: 1.125rem;
+    font-weight: 500;
+    cursor: pointer;
+    transition: background-color .15s, opacity .15s;
+}
+.auth-submit:hover { background: #262626; }
+.auth-submit:disabled { opacity: .7; cursor: progress; }
+
+.auth-spinner {
+    display: inline-block;
+    height: 1.25rem;
+    width: 1.25rem;
+    border: 2px solid rgb(255 255 255 / .35);
+    border-top-color: #fff;
+    border-radius: 9999px;
+    animation: auth-spin .7s linear infinite;
+}
+.auth-spinner[hidden] { display: none; }
+@keyframes auth-spin { to { transform: rotate(360deg); } }
+
+/* ---------- Checkbox ---------- */
+.auth-check {
+    appearance: none;
+    -webkit-appearance: none;
+    flex-shrink: 0;
+    height: 1.25rem;
+    width: 1.25rem;
+    border: 1.5px solid #171717;
+    border-radius: .25rem;
+    background: #fff center / .8rem no-repeat;
+    cursor: pointer;
+    transition: background-color .15s;
+}
+.auth-check:checked {
+    background-color: #000;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='3.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M20 6 9 17l-5-5'/%3E%3C/svg%3E");
+}
+.auth-check[aria-invalid="true"] { border-color: #dc2626; }
+
+/* ---------- Dark mode (the .dark class is set on <html>) ---------- */
+.dark .auth-input { background: #171717; border-color: #262626; color: #fff; box-shadow: none; }
+.dark .auth-input:focus { border-color: #fff; box-shadow: 0 0 0 3px rgb(255 255 255 / .2); }
+.dark .auth-input[aria-invalid="true"] { border-color: #f87171; }
+.dark .auth-error { color: #f87171; }
+.dark .auth-alert { border-color: #7f1d1d; background: #2a0f0f; color: #fca5a5; }
+.dark .auth-alert--info { border-color: #262626; background: #171717; color: #d4d4d4; }
+.dark .auth-social { background: #171717; border-color: #262626; box-shadow: none; }
+.dark .auth-social:hover { background: #262626; }
+.dark .auth-submit { background: #fff; color: #000; }
+.dark .auth-submit:hover { background: #e5e5e5; }
+.dark .auth-spinner { border-color: rgb(0 0 0 / .25); border-top-color: #000; }
+.dark .auth-check { border-color: #a3a3a3; background-color: transparent; }
+.dark .auth-check:checked {
+    background-color: #fff;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='3.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M20 6 9 17l-5-5'/%3E%3C/svg%3E");
+}
+
+/* ---------- Showcase carousel (left side) ----------
+   One timeline drives everything: the progress bar of the active slide.
+   When its animation ends, the next slide is shown (see auth.js).
+   Hovering or focusing the panel pauses the bar and the zoom together.            */
+.auth-showcase { --auth-interval: 7s; }
+
+/* Photos: the incoming slide fades in on top, the outgoing one leaves after it (no dip to black) */
+.auth-slide {
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+    overflow: hidden;
+    opacity: 0;
+    transition: opacity 1s ease 1s;
+}
+.auth-slide.is-active { z-index: 1; opacity: 1; transition: opacity 1s ease 0s; }
+
+/* Slow zoom while a slide is active. It ends at scale(1), the resting state, so the leaving slide never jumps */
+.auth-slide.is-active .auth-slide-img { animation: auth-zoom var(--auth-interval) linear both; }
+@keyframes auth-zoom { from { transform: scale(1.12); } to { transform: scale(1); } }
+
+/* Quotes: the old one fades out first, the new one rises in */
+.auth-caption {
+    opacity: 0;
+    transform: translateY(14px);
+    pointer-events: none;
+    transition: opacity .5s ease, transform .5s ease;
+}
+.auth-caption.is-active {
+    opacity: 1;
+    transform: none;
+    pointer-events: auto;
+    transition: opacity .8s ease .5s, transform .8s ease .5s;
+}
+
+/* Progress bars (also the slide buttons) */
+.auth-bar {
+    position: relative;
+    display: block;
+    height: 4px;
+    width: 100%;
+    overflow: hidden;
+    border-radius: 9999px;
+    background: rgb(255 255 255 / .3);
+}
+.auth-bar-fill {
+    position: absolute;
+    inset: 0;
+    background: #fff;
+    transform: scaleX(0);
+    transform-origin: left;
+}
+.auth-dot.is-done .auth-bar-fill { transform: scaleX(1); }
+.auth-dot.is-active .auth-bar-fill { animation: auth-progress var(--auth-interval) linear forwards; }
+@keyframes auth-progress { to { transform: scaleX(1); } }
+
+.auth-showcase:is(:hover, :focus-within) :is(.auth-bar-fill, .auth-slide-img) { animation-play-state: paused; }
+
+/* Reduced motion: no zoom, no autoplay (the bars still switch slides on click) */
+@media (prefers-reduced-motion: reduce) {
+    .auth-slide.is-active .auth-slide-img,
+    .auth-dot.is-active .auth-bar-fill { animation: none; }
+    .auth-dot.is-active .auth-bar-fill { transform: scaleX(1); }
+    .auth-slide, .auth-caption, .auth-caption.is-active { transition-duration: .01ms; transition-delay: 0s; transform: none; }
+}

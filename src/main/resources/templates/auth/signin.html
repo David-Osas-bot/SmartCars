@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<!--
+  Sign in
+  Place at: src/main/resources/templates/auth/sign-in.html   (served by AuthPageController at /auth/sign-in)
+-->
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/auth :: head('Sign in')}"></head>
+
+<body class="bg-white font-sans text-neutral-900 antialiased dark:bg-black dark:text-white">
+<a href="#main"
+   class="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[100] focus:rounded-lg focus:bg-white focus:px-4 focus:py-2 focus:text-black">
+    Skip to content
+</a>
+
+<div class="grid min-h-dvh lg:grid-cols-2">
+
+    <!-- Left: animated testimonial carousel -->
+    <aside th:replace="~{fragments/auth :: showcase}"></aside>
+
+    <!-- Right: form -->
+    <main id="main" class="flex min-h-dvh flex-col">
+        <header th:replace="~{fragments/auth :: topbar}"></header>
+
+        <div class="flex flex-1 items-center justify-center px-6 pb-12 pt-4 sm:px-10">
+            <div class="w-full max-w-[30rem]">
+                <h1 class="font-display text-5xl leading-none tracking-tight sm:text-[3.5rem]">Welcome back</h1>
+                <p class="mt-3 text-lg text-neutral-500 dark:text-neutral-400">Sign in to track orders and saved cars.</p>
+
+                <!-- Shown when Spring Security redirects back with ?error or ?logout -->
+                <div th:if="${param.error}" role="alert" class="auth-alert mt-6">Incorrect email or password. Please try again.</div>
+                <div th:if="${param.logout}" role="status" class="auth-alert auth-alert--info mt-6">You’ve been signed out.</div>
+
+                <div th:replace="~{fragments/auth :: socialAuth('Or with email')}"></div>
+
+                <form th:action="@{/auth/signin}" method="post" novalidate data-auth-form class="mt-6 space-y-5">
+                    <!-- Where to send the person after signing in (validated on the server) -->
+                    <input type="hidden" name="next" th:if="${next != null}" th:value="${next}" />
+
+                    <div th:replace="~{fragments/auth :: field('email', 'Email', 'email', 'email', 'you@email.com', '')}"></div>
+                    <div th:replace="~{fragments/auth :: passwordField('password', 'Password', 'current-password', 'Enter your password', true, '')}"></div>
+
+                    <label class="flex cursor-pointer items-center gap-3 text-[17px]">
+                        <input type="checkbox" name="remember-me" checked class="auth-check" />
+                        Remember me for 30 days
+                    </label>
+
+                    <button th:replace="~{fragments/auth :: submitButton('Sign in', 'Signing in…')}"></button>
+                </form>
+
+                <p class="mt-6 text-center text-[17px] text-neutral-500 dark:text-neutral-400">
+                    New to SmartCars?
+                    <a th:href="${next != null} ? @{/auth/signup(next=${next})} : @{/auth/signup}"
+                       class="auth-link text-neutral-900 dark:text-white">Create an account</a>
+                </p>
+            </div>
+        </div>
+    </main>
+</div>
+</body>
+</html>
