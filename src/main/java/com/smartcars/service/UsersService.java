@@ -1,13 +1,18 @@
 package com.smartcars.service;
 
+import com.smartcars.dto.request.UserLoginRequestDTO;
 import com.smartcars.dto.request.UserRequestDTO;
+import com.smartcars.dto.response.UserResponseDTO;
 import com.smartcars.entity.Users;
 import com.smartcars.repository.UsersRepository;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import com.smartcars.security.PasswordConfig;
 
 import java.util.List;
+
+import static com.smartcars.mapper.UsersMapper.toResponse;
 
 @Service
 @Transactional
@@ -15,13 +20,16 @@ public class UsersService {
 
     private final UsersRepository usersRepository;
     private final PasswordEncoder passwordEncoder;
+    private final PasswordConfig passwordConfig;
 
     public UsersService(
             UsersRepository usersRepository,
-            PasswordEncoder passwordEncoder
+            PasswordEncoder passwordEncoder,
+            PasswordConfig passwordConfig
     ) {
         this.usersRepository = usersRepository;
         this.passwordEncoder = passwordEncoder;
+        this.passwordConfig = passwordConfig;
     }
 
     // Register a new user
@@ -72,4 +80,32 @@ public class UsersService {
     public boolean emailExists(String email) {
         return usersRepository.existsByEmail(email);
     }
+
+
+    // Login
+    public UserResponseDTO login(UserLoginRequestDTO request) {
+
+        // 1. Find user using email
+        Users user = usersRepository.findByEmail(
+                request.getEmail().trim().toLowerCase()
+        ).orElse(null);
+
+        // 2. Check whether user exists
+        if (user == null) {
+            return null;
+        }
+
+        // 3. Verify submitted password against stored hash
+        boolean passwordMatches
+                = passwordConfig.verifyPassword(
+                request.getPassword(),
+                user.getPassword()
+        );
+
+        if (!passwordMatches) {
+            return null;
+        }
+        return toResponse(user);
+    }
+
 }

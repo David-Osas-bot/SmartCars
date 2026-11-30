@@ -32,11 +32,27 @@
 
                 <div th:replace="~{fragments/auth :: socialAuth('Or with email')}"></div>
 
-                <form th:action="@{/auth/signin}" method="post" novalidate data-auth-form class="mt-6 space-y-5">
-                    <!-- Where to send the person after signing in (validated on the server) -->
-                    <input type="hidden" name="next" th:if="${next != null}" th:value="${next}" />
+                <div id="signinMessage"
+                     class="auth-alert auth-alert--success mt-6"
+                     role="status"
+                     aria-live="polite"
+                     hidden>
+                </div>
+
+                <form id="signinForm"
+                      method="post"
+                      novalidate
+                      data-auth-form
+                      data-async-auth
+                      class="mt-6 space-y-5">
+
+                    <input type="hidden"
+                           name="next"
+                           th:if="${next != null}"
+                           th:value="${next}" />
 
                     <div th:replace="~{fragments/auth :: field('email', 'Email', 'email', 'email', 'you@email.com', '')}"></div>
+
                     <div th:replace="~{fragments/auth :: passwordField('password', 'Password', 'current-password', 'Enter your password', true, '')}"></div>
 
                     <label class="flex cursor-pointer items-center gap-3 text-[17px]">
@@ -46,7 +62,6 @@
 
                     <button th:replace="~{fragments/auth :: submitButton('Sign in', 'Signing in…')}"></button>
                 </form>
-
                 <p class="mt-6 text-center text-[17px] text-neutral-500 dark:text-neutral-400">
                     New to SmartCars?
                     <a th:href="${next != null} ? @{/auth/signup(next=${next})} : @{/auth/signup}"
@@ -56,5 +71,7 @@
         </div>
     </main>
 </div>
+
+<script type="module" th:src="@{/js/pages/signin.js}"></script>
 </body>
 </html>

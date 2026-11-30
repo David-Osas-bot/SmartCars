@@ -92,21 +92,38 @@
         show(0);
     }
 
-    /* ---------- Show / hide password ---------- */
-    document.querySelectorAll('[data-toggle-password]').forEach((button) => {
-        const input = document.getElementById(button.getAttribute('aria-controls'));
-        const [eye, eyeOff] = button.querySelectorAll('svg');
-        if (!input) return;
 
-        button.addEventListener('click', () => {
-            const reveal = input.type === 'password';
-            input.type = reveal ? 'text' : 'password';
-            button.setAttribute('aria-pressed', String(reveal));
-            button.setAttribute('aria-label', reveal ? 'Hide password' : 'Show password');
-            eye.classList.toggle('hidden', reveal);
-            eyeOff.classList.toggle('hidden', !reveal);
+    /* ---------- Show / hide password ---------- */
+
+    document.querySelectorAll("[data-toggle-password]").forEach((button) => {
+        const inputId = button.getAttribute("aria-controls");
+        const input = document.getElementById(inputId);
+
+        if (!input) {
+            console.warn(`Password input not found: ${inputId}`);
+            return;
+        }
+
+        button.addEventListener("click", () => {
+            const shouldReveal = input.type === "password";
+
+            input.type = shouldReveal ? "text" : "password";
+
+            button.setAttribute("aria-pressed", String(shouldReveal));
+            button.setAttribute(
+                "aria-label",
+                shouldReveal ? "Hide password" : "Show password"
+            );
+
+            const [eyeIcon, eyeOffIcon] = button.querySelectorAll("svg");
+
+            if (eyeIcon && eyeOffIcon) {
+                eyeIcon.classList.toggle("hidden", shouldReveal);
+                eyeOffIcon.classList.toggle("hidden", !shouldReveal);
+            }
         });
     });
+
 
     /* ---------- Form validation ---------- */
     // Mirrors the server-side rules (always validate on the server too: this is for fast feedback only).
@@ -173,16 +190,27 @@
             if (confirm && confirm.value !== '') validate(confirm, form);
         });
 
+
         form.addEventListener('submit', (e) => {
-            const invalid = fieldsOf(form).filter((input) => !validate(input, form));   // validate every field, no short-circuit
+            const invalid = fieldsOf(form).filter(
+                (input) => !validate(input, form)
+            );
 
             if (invalid.length) {
                 e.preventDefault();
                 invalid[0].focus();
                 return;
             }
-            setLoading(form, true);   // stops double submits; the browser then posts the form normally
+
+            // API-driven forms manage their own loading state.
+            if (form.hasAttribute('data-async-auth')) {
+                return;
+            }
+
+            // Normal HTML form submissions
+            setLoading(form, true);
         });
+
 
         // Coming back with the browser's back button shouldn't leave the button stuck on "Signing in…"
         window.addEventListener('pageshow', (e) => { if (e.persisted) setLoading(form, false); });

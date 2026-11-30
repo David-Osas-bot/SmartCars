@@ -139,7 +139,11 @@
                th:autocomplete="${autocomplete}" th:placeholder="${placeholder}"
                th:data-match="${matchId}" th:aria-describedby="|${id}-error|"
                class="auth-input pr-12" />
-        <button type="button" data-toggle-password th:aria-controls="${id}" aria-label="Show password" aria-pressed="false"
+        <button type="button"
+                data-toggle-password
+                th:attr="aria-controls=${id}"
+                aria-label="Show password"
+                aria-pressed="false"
                 class="absolute inset-y-0 right-0 grid w-12 place-items-center text-neutral-500 transition hover:text-black dark:hover:text-white">
             <!-- eye (shown) / eye-off (hidden): auth.js swaps them -->
             <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.062 12.348a1 1 0 0 1 0-.696 10.75 10.75 0 0 1 19.876 0 1 1 0 0 1 0 .696 10.75 10.75 0 0 1-19.876 0"/><circle cx="12" cy="12" r="3"/></svg>
