@@ -27,6 +27,10 @@ public class UsersService {
     // Register a new user
     public Users registerUser(UserRequestDTO request) {
 
+//        if (!request.password().equals(request.confirmPassword())) {
+//            throw new IllegalArgumentException("Passwords do not match");
+//        }
+
         if (usersRepository.existsByEmail(request.email())) {
             throw new IllegalArgumentException("Email is already registered");
         }
