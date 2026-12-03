@@ -22,6 +22,10 @@
 
     <!-- Load ONCE (a second copy doubles every listener) -->
     <script th:src="@{/js/main.js}" defer></script>
+    <script th:src="@{/js/pages/account.js}" defer></script>
+    <!-- CSRF for fetch() calls; renders nothing when CSRF is disabled -->
+    <meta name="_csrf" th:content="${_csrf?.token}" />
+    <meta name="_csrf_header" th:content="${_csrf?.headerName}" />
 
     <!-- Tailwind Play CDN (prototyping). Compile with the Tailwind CLI for production -->
     <script src="https://cdn.tailwindcss.com/3.4.17"></script>
@@ -123,6 +127,11 @@
                                       th:attr="aria-current=${it.index == trackedOrder.step} ? 'step'">Confirmed</span>
                             </li>
                         </ol>
+
+                        <a th:href="@{/account/orders/{ref}(ref=${trackedOrder.reference})}"
+                           class="mt-8 flex h-11 items-center justify-center rounded-lg border border-neutral-200 text-sm font-medium shadow-sm transition hover:bg-neutral-100 dark:border-neutral-800 dark:hover:bg-neutral-900">
+                            View details
+                        </a>
                     </div>
 
                     <p th:unless="${trackedOrder != null}" class="p-6 text-sm text-neutral-500">
@@ -150,6 +159,29 @@
                     <p th:unless="${!#lists.isEmpty(recentOrders)}" class="p-6 text-sm text-neutral-500">Your orders will show up here.</p>
                 </section>
             </div>
+
+            <!-- Recently viewed -->
+            <section th:if="${!#lists.isEmpty(recentlyViewed)}" aria-labelledby="viewedTitle"
+                     class="rounded-xl border border-neutral-200 dark:border-neutral-800 dark:bg-neutral-950">
+                <div class="border-b border-neutral-200 px-6 py-4 dark:border-neutral-800">
+                    <h2 id="viewedTitle" class="font-semibold">Recently viewed</h2>
+                </div>
+                <div class="grid gap-5 p-6 sm:grid-cols-2 lg:grid-cols-4">
+                    <th:block th:each="car : ${recentlyViewed}">
+                        <a th:replace="~{fragments/account :: viewedCard(${car})}"></a>
+                    </th:block>
+                </div>
+            </section>
+
+            <!-- Recommended for you -->
+            <section th:if="${!#lists.isEmpty(recommendedCars)}" aria-labelledby="recommendedTitle">
+                <h2 id="recommendedTitle" class="text-xl font-semibold">Recommended for you</h2>
+                <div class="mt-5 grid gap-6 md:grid-cols-2 xl:grid-cols-3">
+                    <th:block th:each="car : ${recommendedCars}">
+                        <article th:replace="~{fragments/account :: carCard(${car})}"></article>
+                    </th:block>
+                </div>
+            </section>
         </main>
     </div>
 </div>
