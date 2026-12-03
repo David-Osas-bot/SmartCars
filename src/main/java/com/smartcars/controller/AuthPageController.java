@@ -29,6 +29,11 @@ public class AuthPageController {
         return "auth/signup";
     }
 
+    @GetMapping("/account/overview")
+    public String customerDashboard() {
+        return "account/overview";
+    }
+
     /**
      * Only same-site paths such as "/cars/3" are allowed as a post-login destination.
      * Anything else ("https://evil.com", "//evil.com", "/\evil.com") becomes null,

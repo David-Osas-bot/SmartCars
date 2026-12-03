@@ -1,33 +1,29 @@
-
 package com.smartcars.config;
 
+import com.smartcars.security.JwtAuthenticationFilter;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configurers.AbstractHttpConfigurer;
 import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter;
-import com.smartcars.security.JwtAuthenticationFilter;
 
 @Configuration
 public class SecurityConfig {
 
     @Bean
-    public SecurityFilterChain securityFilterChain(HttpSecurity http, JwtAuthenticationFilter jwtAuthenticationFilter)
-            throws Exception {
+    public SecurityFilterChain securityFilterChain(
+            HttpSecurity http,
+            JwtAuthenticationFilter jwtAuthenticationFilter
+    ) throws Exception {
 
         http
-                // Allow authentication endpoints to receive JSON POST requests.
-                .csrf(csrf -> csrf.ignoringRequestMatchers(
-                        "/api/users/register",
-                        "/api/users/login"
-                ))
+                // Temporarily disable CSRF while developing CRUD endpoints.
+                .csrf(AbstractHttpConfigurer::disable)
 
-                // Disable Spring Security's default login mechanisms.
                 .formLogin(AbstractHttpConfigurer::disable)
                 .httpBasic(AbstractHttpConfigurer::disable)
 
-                // Public routes for the current implementation stage.
                 .authorizeHttpRequests(auth -> auth
                         .requestMatchers(
                                 "/",
@@ -36,13 +32,10 @@ public class SecurityConfig {
                                 "/js/**",
                                 "/images/**",
                                 "/favicon.ico",
-                                "/api/users/register",
-                                "/api/users/login",
+                                "/api/users/**",
                                 "/swagger-ui/**",
                                 "/v3/api-docs/**"
                         ).permitAll()
-
-                        // Temporary: JWT authorization comes in the next stages.
                         .anyRequest().permitAll()
                 );
 

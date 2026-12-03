@@ -2,17 +2,18 @@ package com.smartcars.service;
 
 import com.smartcars.dto.request.UserLoginRequestDTO;
 import com.smartcars.dto.request.UserRequestDTO;
+import com.smartcars.dto.request.UserUpdateRequestDTO;
 import com.smartcars.dto.response.UserResponseDTO;
 import com.smartcars.entity.Users;
+import com.smartcars.mapper.UsersMapper;
 import com.smartcars.repository.UsersRepository;
+import org.springframework.http.HttpStatus;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-import com.smartcars.security.PasswordConfig;
+import org.springframework.web.server.ResponseStatusException;
 
 import java.util.List;
-
-import static com.smartcars.mapper.UsersMapper.toResponse;
 
 @Service
 @Transactional
@@ -20,92 +21,108 @@ public class UsersService {
 
     private final UsersRepository usersRepository;
     private final PasswordEncoder passwordEncoder;
-    private final PasswordConfig passwordConfig;
 
     public UsersService(
             UsersRepository usersRepository,
-            PasswordEncoder passwordEncoder,
-            PasswordConfig passwordConfig
+            PasswordEncoder passwordEncoder
     ) {
         this.usersRepository = usersRepository;
         this.passwordEncoder = passwordEncoder;
-        this.passwordConfig = passwordConfig;
     }
 
-    // Register a new user
+    // CREATE
     public Users registerUser(UserRequestDTO request) {
 
-//        if (!request.password().equals(request.confirmPassword())) {
-//            throw new IllegalArgumentException("Passwords do not match");
-//        }
+        if (!request.password().equals(request.confirmPassword())) {
+            throw new ResponseStatusException(
+                    HttpStatus.BAD_REQUEST,
+                    "Passwords do not match"
+            );
+        }
 
-        if (usersRepository.existsByEmail(request.email())) {
-            throw new IllegalArgumentException("Email is already registered");
+        String email = request.email().trim().toLowerCase();
+
+        if (usersRepository.existsByEmail(email)) {
+            throw new ResponseStatusException(
+                    HttpStatus.CONFLICT,
+                    "Email is already registered"
+            );
         }
 
         Users user = Users.builder()
-                .firstName(request.firstName())
-                .lastName(request.lastName())
-                .email(request.email())
+                .firstName(request.firstName().trim())
+                .lastName(request.lastName().trim())
+                .email(email)
                 .password(passwordEncoder.encode(request.password()))
-                .phone(request.phone())
+                .phone(request.phone().trim())
                 .enabled(true)
                 .build();
 
         return usersRepository.save(user);
     }
 
-    // Get all users
+    // READ ALL
     @Transactional(readOnly = true)
-    public List<Users> getAllUsers() {
-        return usersRepository.findAll();
+    public List<UserResponseDTO> getAllUsers() {
+        return usersRepository.findAll()
+                .stream()
+                .map(UsersMapper::toResponse)
+                .toList();
     }
 
-    // Get user by ID
+    // READ ONE
     @Transactional(readOnly = true)
-    public Users getUserById(Long id) {
-        return usersRepository.findById(id)
-                .orElseThrow(() -> new RuntimeException("User not found"));
+    public UserResponseDTO getUserById(Long id) {
+        return UsersMapper.toResponse(findUserById(id));
     }
 
-    // Get user by email
-    @Transactional(readOnly = true)
-    public Users getUserByEmail(String email) {
-        return usersRepository.findByEmail(email)
-                .orElseThrow(() -> new RuntimeException("User not found"));
+    // UPDATE
+    public UserResponseDTO updateUser(
+            Long id,
+            UserUpdateRequestDTO request
+    ) {
+        Users user = findUserById(id);
+
+        user.setFirstName(request.firstName().trim());
+        user.setLastName(request.lastName().trim());
+        user.setPhone(request.phone().trim());
+
+        return UsersMapper.toResponse(usersRepository.save(user));
     }
 
-    // Check if email exists
-    @Transactional(readOnly = true)
-    public boolean emailExists(String email) {
-        return usersRepository.existsByEmail(email);
+    // DELETE
+    public void deleteUser(Long id) {
+        Users user = findUserById(id);
+        usersRepository.delete(user);
     }
 
-
-    // Login
+    // LOGIN - retained from your existing implementation
     public UserResponseDTO login(UserLoginRequestDTO request) {
 
-        // 1. Find user using email
         Users user = usersRepository.findByEmail(
                 request.getEmail().trim().toLowerCase()
         ).orElse(null);
 
-        // 2. Check whether user exists
-        if (user == null) {
+        if (user == null || !Boolean.TRUE.equals(user.getEnabled())) {
             return null;
         }
 
-        // 3. Verify submitted password against stored hash
-        boolean passwordMatches
-                = passwordConfig.verifyPassword(
+        if (!passwordEncoder.matches(
                 request.getPassword(),
                 user.getPassword()
-        );
-
-        if (!passwordMatches) {
+        )) {
             return null;
         }
-        return toResponse(user);
+
+        return UsersMapper.toResponse(user);
     }
 
+    // INTERNAL USER LOOKUP
+    private Users findUserById(Long id) {
+        return usersRepository.findById(id)
+                .orElseThrow(() -> new ResponseStatusException(
+                        HttpStatus.NOT_FOUND,
+                        "User not found"
+                ));
+    }
 }

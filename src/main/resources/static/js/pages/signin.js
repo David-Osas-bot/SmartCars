@@ -54,16 +54,14 @@ if (form) {
             }
 
             // Redirect after successful login.
-            // The backend should set the authentication cookie.
             const nextInput = form.querySelector('input[name="next"]');
+
             const redirectUrl =
                 data?.redirectUrl ||
                 nextInput?.value ||
-                "/";
+                "/account/overview";
 
-            window.setTimeout(() => {
-                window.location.assign(redirectUrl);
-            }, 700);
+            window.location.assign(redirectUrl);
 
         } catch (error) {
             console.error("Sign-in error:", error);
