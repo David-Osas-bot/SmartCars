@@ -1,4 +1,4 @@
-package com.smartcars.controller; // change this to match your project's package
+package com.smartcars.controller.web; // change this to match your project's package
 
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;

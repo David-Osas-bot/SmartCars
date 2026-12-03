@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<!-- `group` lets every child react to <html data-collapsed> (sidebar) -->
+<html lang="en" class="group" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Browse cars | SmartCars</title>
+    <meta name="robots" content="noindex" />
+
+    <!-- Apply saved theme, sidebar state and grid/list view before first paint (no flash) -->
+    <script>
+        try {
+            if (localStorage.getItem('theme') === 'dark') document.documentElement.classList.add('dark');
+            if (localStorage.getItem('sidebar') === 'collapsed') document.documentElement.dataset.collapsed = 'true';
+            if (localStorage.getItem('browseView') === 'list') document.documentElement.dataset.view = 'list';
+        } catch (e) { /* ignore */ }
+    </script>
+
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7'/%3E%3Ctext x='16' y='22' font-size='15' font-family='Arial' font-weight='700' text-anchor='middle' fill='white'%3ESC%3C/text%3E%3C/svg%3E" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet" />
+
+    <!-- Load ONCE (a second copy doubles every listener) -->
+    <script th:src="@{/js/main.js}" defer></script>
+    <script th:src="@{/js/pages/account.js}" defer></script> <!-- wishlist + compare buttons -->
+    <script th:src="@{/js/pages/browse.js}" defer></script>  <!-- filters, view toggle, save search, load more -->
+    <!-- CSRF for fetch() calls; renders nothing when CSRF is disabled -->
+    <meta name="_csrf" th:content="${_csrf?.token}" />
+    <meta name="_csrf_header" th:content="${_csrf?.headerName}" />
+
+    <!-- Tailwind Play CDN (prototyping). Compile with the Tailwind CLI for production -->
+    <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+    <script th:inline="none">
+        tailwind.config = {
+            darkMode: 'class',
+            future: { hoverOnlyWhenSupported: true },
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'system-ui', 'sans-serif'],
+                        display: ['"Instrument Serif"', 'Georgia', 'serif'],
+                        mono: ['"JetBrains Mono"', 'ui-monospace', 'monospace'],
+                    },
+                },
+            },
+            // `list:` = "when results are in list view" (<html data-view="list">), e.g. `list:grid-cols-1`
+            plugins: [({ addVariant }) => addVariant('list', 'html[data-view="list"] &')],
+        };
+    </script>
+    <style>
+        :focus-visible { outline: 2px solid currentColor; outline-offset: 2px; }
+        @media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition-duration: .01ms !important; } }
+    </style>
+</head>
+
+<body class="bg-white font-sans text-neutral-900 antialiased dark:bg-black dark:text-white">
+<a href="#main"
+   class="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[100] focus:rounded-lg focus:bg-white focus:px-4 focus:py-2 focus:text-black">
+    Skip to content
+</a>
+
+<div class="flex h-screen">
+    <aside th:replace="~{fragments/account :: sidebar}"></aside>
+
+    <div class="flex min-w-0 flex-1 flex-col">
+        <header th:replace="~{fragments/account :: topbar}"></header>
+
+        <main id="main" class="flex-1 overflow-y-auto p-4 sm:p-6 lg:p-8">
+
+            <!-- Title + result count -->
+            <div>
+                <h1 th:text="${pageTitle}" class="font-display text-4xl tracking-tight sm:text-5xl">All cars</h1>
+                <p class="mt-2 text-sm text-neutral-500"
+                   th:text="|${total} ${total == 1 ? 'car matches' : 'cars match'} your search|">15 cars match your search</p>
+            </div>
+
+            <!-- Category tabs -->
+            <nav aria-label="Car categories"
+                 class="-mx-4 mt-8 overflow-x-auto border-b border-neutral-200 px-4 sm:mx-0 sm:px-0 dark:border-neutral-800">
+                <ul class="flex gap-8 whitespace-nowrap">
+                    <li th:each="tab : ${tabs}">
+                        <a th:href="${tab.value == null} ? @{/account/browse} : @{/account/browse(category=${tab.value})}"
+                           th:text="${tab.label}"
+                           th:attr="aria-current=${tab.value == f.category} ? 'page'"
+                           th:classappend="${tab.value == f.category} ? 'border-black font-medium text-black dark:border-white dark:text-white'
+                                                                      : 'border-transparent text-neutral-500 hover:text-black dark:hover:text-white'"
+                           class="-mb-px block border-b-2 py-3 text-[15px] transition">All</a>
+                    </li>
+                </ul>
+            </nav>
+
+            <div class="mt-8 grid gap-8 xl:grid-cols-[250px_minmax(0,1fr)]">
+
+                <!-- ============ Filters (a drawer below xl, sticky sidebar from xl) ============ -->
+                <form id="filterForm" th:action="@{/account/browse}" method="get" aria-label="Filter cars"
+                      class="hidden rounded-xl border border-neutral-200 p-5 xl:sticky xl:top-0 xl:block xl:max-h-[calc(100vh-7rem)] xl:self-start xl:overflow-y-auto xl:rounded-none xl:border-0 xl:p-0 xl:pr-1 dark:border-neutral-800">
+                    <div class="mb-5 flex items-center justify-between">
+                        <h2 class="text-lg font-semibold">Filters</h2>
+                        <a th:if="${!activeFilters.isEmpty()}" th:href="@{/account/browse}"
+                           class="text-sm font-medium underline decoration-2 underline-offset-4 transition hover:opacity-70">Clear all</a>
+                    </div>
+
+                    <fieldset th:replace="~{fragments/browse :: chipGroup('Category', 'category', ${facets.categories}, ${f.category})}"></fieldset>
+
+                    <fieldset class="border-t border-neutral-200 py-5 dark:border-neutral-800">
+                        <legend class="mb-3 p-0 text-[11px] font-semibold uppercase tracking-[0.2em] text-neutral-500">Brand</legend>
+                        <select name="brand" aria-label="Brand"
+                                class="h-11 w-full rounded-lg border border-neutral-200 bg-white px-3 text-sm dark:border-neutral-800 dark:bg-black">
+                            <option value="">All brands</option>
+                            <option th:each="b : ${facets.brands}" th:value="${b.value}" th:text="${b.label}"
+                                    th:selected="${b.value == f.brand}">BMW</option>
+                        </select>
+                    </fieldset>
+
+                    <fieldset class="border-t border-neutral-200 py-5 dark:border-neutral-800">
+                        <legend class="mb-3 p-0 text-[11px] font-semibold uppercase tracking-[0.2em] text-neutral-500">Max price</legend>
+                        <input type="range" name="maxPrice" min="0" step="1" aria-label="Maximum price" data-price-range
+                               th:max="${priceCeiling}" th:step="${priceStep}"
+                               th:value="${f.maxPrice != null ? f.maxPrice : priceCeiling}"
+                               class="h-2 w-full cursor-pointer accent-black dark:accent-white" />
+                        <div class="mt-2 flex justify-between text-xs text-neutral-500">
+                            <span>₦0</span>
+                            <span data-price-label
+                                  th:text="${f.maxPrice != null} ? |₦${#numbers.formatInteger(f.maxPrice, 1, 'COMMA')}| : 'Any'">Any</span>
+                        </div>
+                    </fieldset>
+
+                    <fieldset th:replace="~{fragments/browse :: chipGroup('Year from', 'yearFrom', ${facets.years}, ${f.yearFrom})}"></fieldset>
+                    <fieldset th:replace="~{fragments/browse :: chipGroup('Condition', 'condition', ${facets.conditions}, ${f.condition})}"></fieldset>
+                    <fieldset th:replace="~{fragments/browse :: chipGroup('Fuel', 'fuel', ${facets.fuels}, ${f.fuel})}"></fieldset>
+                    <fieldset th:replace="~{fragments/browse :: chipGroup('Transmission', 'transmission', ${facets.transmissions}, ${f.transmission})}"></fieldset>
+                    <fieldset th:replace="~{fragments/browse :: chipGroup('Max mileage (km)', 'maxMileage', ${facets.mileages}, ${f.maxMileage})}"></fieldset>
+                    <fieldset th:replace="~{fragments/browse :: chipGroup('Location', 'location', ${facets.locations}, ${f.location})}"></fieldset>
+                    <fieldset th:replace="~{fragments/browse :: swatchGroup('Colour', 'colour', ${facets.colours}, ${f.colour})}"></fieldset>
+
+                    <!-- browse.js submits on every change; this keeps filters usable without JS -->
+                    <noscript>
+                        <button type="submit" class="h-11 w-full rounded-lg bg-black text-sm font-medium text-white">Apply filters</button>
+                    </noscript>
+                </form>
+
+                <!-- ============ Results ============ -->
+                <section aria-label="Results" class="min-w-0">
+
+                    <!-- Toolbar -->
+                    <div class="flex flex-wrap items-center gap-3">
+                        <button type="button" data-filter-toggle aria-controls="filterForm" aria-expanded="false"
+                                class="inline-flex h-10 items-center gap-2 rounded-lg border border-neutral-200 px-3.5 text-sm font-medium shadow-sm transition hover:bg-neutral-100 xl:hidden dark:border-neutral-800 dark:hover:bg-neutral-900">
+                            <svg th:replace="~{fragments/account :: icon('M22 3H2l8 9.5V19l4 2v-8.5z', 'h-4 w-4')}"></svg>
+                            Filters
+                            <span th:if="${!activeFilters.isEmpty()}" th:text="${activeFilters.size()}"
+                                  class="rounded bg-black px-1.5 text-[11px] text-white dark:bg-white dark:text-black">2</span>
+                        </button>
+
+                        <!-- Belongs to #filterForm via the `form` attribute, so changing it re-submits the filters -->
+                        <select name="sort" form="filterForm" aria-label="Sort cars"
+                                class="h-10 rounded-lg border border-neutral-200 bg-white px-3 text-sm dark:border-neutral-800 dark:bg-black">
+                            <option th:each="s : ${facets.sorts}" th:value="${s.value}" th:text="${s.label}"
+                                    th:selected="${s.value == f.sort}">Sort: Recommended</option>
+                        </select>
+
+                        <button type="button" data-save-search th:attr="data-url=@{/account/browse/saved-searches}"
+                                class="inline-flex h-10 items-center gap-2 rounded-lg border border-neutral-200 px-3.5 text-sm font-medium shadow-sm transition hover:bg-neutral-100 disabled:opacity-60 dark:border-neutral-800 dark:hover:bg-neutral-900">
+                            <svg th:replace="~{fragments/account :: icon('M19 21l-7-5-7 5V5a2 2 0 012-2h10a2 2 0 012 2z', 'h-4 w-4')}"></svg>
+                            <span data-label aria-live="polite">Save search</span>
+                        </button>
+
+                        <div role="group" aria-label="Layout" class="ml-auto flex rounded-lg border border-neutral-200 p-0.5 dark:border-neutral-800">
+                            <button type="button" data-view-toggle="grid" aria-pressed="true" aria-label="Grid view"
+                                    class="grid h-9 w-9 place-items-center rounded-md transition aria-pressed:bg-black aria-pressed:text-white dark:aria-pressed:bg-white dark:aria-pressed:text-black">
+                                <svg th:replace="~{fragments/account :: icon('M3 3h7v7H3zM14 3h7v7h-7zM14 14h7v7h-7zM3 14h7v7H3z', 'h-[18px] w-[18px]')}"></svg>
+                            </button>
+                            <button type="button" data-view-toggle="list" aria-pressed="false" aria-label="List view"
+                                    class="grid h-9 w-9 place-items-center rounded-md transition aria-pressed:bg-black aria-pressed:text-white dark:aria-pressed:bg-white dark:aria-pressed:text-black">
+                                <svg th:replace="~{fragments/account :: icon('M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01', 'h-[18px] w-[18px]')}"></svg>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Active filters: click one to remove it -->
+                    <ul th:if="${!activeFilters.isEmpty()}" aria-label="Active filters" class="mt-4 flex flex-wrap gap-2">
+                        <li th:each="chip : ${activeFilters}">
+                            <a th:href="@{${chip.removeUrl}}" th:attr="aria-label=|Remove filter: ${chip.label}|"
+                               class="inline-flex h-8 items-center gap-2 rounded-full border border-black px-3.5 text-sm transition hover:bg-neutral-100 dark:border-white dark:hover:bg-neutral-900">
+                                <span th:text="${chip.label}">Luxury</span>
+                                <svg th:replace="~{fragments/account :: icon('M18 6L6 18M6 6l12 12', 'h-3.5 w-3.5')}"></svg>
+                            </a>
+                        </li>
+                    </ul>
+
+                    <!-- Empty state -->
+                    <div th:if="${cars.isEmpty()}"
+                         class="mt-6 rounded-xl border border-dashed border-neutral-300 p-10 text-center dark:border-neutral-700">
+                        <p class="font-semibold">No cars match these filters</p>
+                        <p class="mt-1 text-sm text-neutral-500">
+                            Remove a filter above, or
+                            <a th:href="@{/account/browse}" class="underline underline-offset-4">clear all filters</a>.
+                        </p>
+                    </div>
+
+                    <!-- Cars: grid by default, one column in list view -->
+                    <div th:if="${!cars.isEmpty()}" id="results"
+                         class="mt-6 grid gap-6 sm:grid-cols-2 2xl:grid-cols-3 list:grid-cols-1">
+                        <th:block th:each="car : ${cars}">
+                            <article th:replace="~{fragments/browse :: browseCard(${car})}"></article>
+                        </th:block>
+                    </div>
+
+                    <!-- Load more works as a plain link; browse.js upgrades it to append in place -->
+                    <div th:if="${!cars.isEmpty()}" id="loadMore" class="mt-10 text-center">
+                        <p th:text="|Showing ${cars.size()} of ${total}|" class="text-sm text-neutral-500">Showing 9 of 15</p>
+                        <a th:if="${hasMore}" data-load-more th:href="@{${loadMoreUrl}}"
+                           class="mt-4 inline-flex h-11 items-center rounded-lg border border-neutral-200 px-6 text-sm font-medium shadow-sm transition hover:bg-neutral-100 aria-busy:opacity-60 dark:border-neutral-800 dark:hover:bg-neutral-900">
+                            Load more cars
+                        </a>
+                    </div>
+                </section>
+            </div>
+        </main>
+    </div>
+</div>
+
+<script>
+    // Sidebar collapse: state lives on <html data-collapsed>, so CSS does the rest
+    document.querySelector('[data-sidebar-toggle]')?.addEventListener('click', () => {
+        const root = document.documentElement;
+        const collapsed = root.dataset.collapsed !== 'true';
+        root.dataset.collapsed = String(collapsed);
+        try { localStorage.setItem('sidebar', collapsed ? 'collapsed' : 'open'); } catch (e) { /* ignore */ }
+    });
+</script>
+</body>
+</html>

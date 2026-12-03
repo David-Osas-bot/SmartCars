@@ -1,4 +1,4 @@
-package com.smartcars.controller;
+package com.smartcars.controller.web;
 
 import java.time.LocalDate;
 import java.time.LocalTime;

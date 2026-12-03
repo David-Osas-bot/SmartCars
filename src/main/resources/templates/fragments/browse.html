@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<body>
+<!--
+  Fragments used only by account/browse.html.
+  `list:` is a custom Tailwind variant (see the config in browse.html): it applies when <html data-view="list">.
+  One card markup serves both layouts, so grid <-> list is a CSS-only switch.
+-->
+
+<!-- ============ Filter group: radio buttons styled as pills. `selected` may be null ============ -->
+<fieldset th:fragment="chipGroup(title, name, options, selected)"
+          class="border-t border-neutral-200 py-5 first-of-type:border-t-0 first-of-type:pt-0 dark:border-neutral-800">
+    <legend th:text="${title}" class="mb-3 p-0 text-[11px] font-semibold uppercase tracking-[0.2em] text-neutral-500">Title</legend>
+    <div class="flex flex-wrap gap-2">
+        <label th:each="opt : ${options}" class="cursor-pointer">
+            <input type="radio" class="peer sr-only" th:name="${name}" th:value="${opt.value}"
+                   th:checked="${selected != null and selected.toString() == opt.value}" />
+            <span th:text="${opt.label}"
+                  class="inline-flex h-9 items-center rounded-full border border-neutral-200 px-4 text-sm transition hover:border-black peer-checked:border-black peer-checked:bg-black peer-checked:text-white peer-focus-visible:outline peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 dark:border-neutral-800 dark:hover:border-white dark:peer-checked:border-white dark:peer-checked:bg-white dark:peer-checked:text-black">Label</span>
+        </label>
+    </div>
+</fieldset>
+
+<!-- ============ Colour swatches (same radio behaviour as chipGroup) ============ -->
+<fieldset th:fragment="swatchGroup(title, name, options, selected)"
+          class="border-t border-neutral-200 py-5 dark:border-neutral-800">
+    <legend th:text="${title}" class="mb-3 p-0 text-[11px] font-semibold uppercase tracking-[0.2em] text-neutral-500">Title</legend>
+    <div class="flex flex-wrap gap-3">
+        <label th:each="opt : ${options}" th:title="${opt.label}" class="cursor-pointer">
+            <input type="radio" class="peer sr-only" th:name="${name}" th:value="${opt.value}"
+                   th:checked="${selected != null and selected.toString() == opt.value}" />
+            <span class="block h-8 w-8 rounded-full border border-neutral-300 ring-offset-2 ring-offset-white transition peer-checked:ring-2 peer-checked:ring-black peer-focus-visible:ring-2 peer-focus-visible:ring-black dark:border-neutral-700 dark:ring-offset-black dark:peer-checked:ring-white dark:peer-focus-visible:ring-white"
+                  th:style="'background-color:' + ${opt.swatch}"></span>
+            <span th:text="${opt.label}" class="sr-only">Colour</span>
+        </label>
+    </div>
+</fieldset>
+
+<!-- ============ Star rating ============ -->
+<span th:fragment="rating(value, count)" class="flex items-center gap-1.5" th:attr="aria-label=|Rated ${value} out of 5|">
+    <span class="flex" aria-hidden="true">
+        <svg th:each="i : ${#numbers.sequence(1, 5)}" viewBox="0 0 24 24" fill="currentColor" class="h-3.5 w-3.5"
+             th:classappend="${i <= T(java.lang.Math).round(value)} ? 'text-black dark:text-white' : 'text-neutral-300 dark:text-neutral-700'">
+            <path d="M12 2l3.1 6.3 6.9 1-5 4.9 1.2 6.8L12 17.8 5.8 21l1.2-6.8-5-4.9 6.9-1z"/>
+        </svg>
+    </span>
+    <span th:text="|(${count})|">(48)</span>
+</span>
+
+<!-- ============ Car card (grid by default, horizontal row in list view) ============
+     Wishlist + compare buttons are wired in /js/pages/account.js through their data-* hooks. -->
+<article th:fragment="browseCard(car)"
+         class="relative flex flex-col overflow-hidden rounded-xl border border-neutral-200 bg-white transition hover:shadow-xl sm:list:flex-row dark:border-neutral-800 dark:bg-neutral-950">
+
+    <!-- In list view the wrapper is `static`, so badge + heart anchor to the card corners instead of the image -->
+    <div class="relative list:static sm:list:w-2/5 sm:list:shrink-0">
+        <a th:href="@{/cars/{slug}(slug=${car.slug})}"
+           class="block aspect-[3/2] bg-neutral-200 sm:list:aspect-auto sm:list:h-full sm:list:min-h-[220px] dark:bg-neutral-800">
+            <img th:src="${car.imageUrl()}" th:alt="${car.name}" alt="" loading="lazy"
+                 class="h-full w-full object-cover grayscale" onerror="this.style.visibility='hidden'" />
+        </a>
+        <span th:if="${car.badge != null}" th:text="${car.badge}"
+              class="absolute left-3 top-3 rounded bg-white px-2 py-1 text-[11px] font-semibold uppercase tracking-wide text-black shadow-sm">Best seller</span>
+        <button type="button" data-wishlist-toggle th:attr="data-car-id=${car.id}, aria-pressed=${car.saved}" aria-label="Save to wishlist"
+                class="group/heart absolute right-3 top-3 grid h-10 w-10 place-items-center rounded-full bg-white text-black shadow-sm transition hover:bg-neutral-100 list:border list:border-neutral-200">
+            <svg th:replace="~{fragments/account :: icon('M20.8 4.6a5.5 5.5 0 00-7.8 0L12 5.7l-1-1.1a5.5 5.5 0 00-7.8 7.8l1 1.1L12 21l7.8-7.5 1-1.1a5.5 5.5 0 000-7.8z', 'h-[18px] w-[18px] group-aria-pressed/heart:fill-current')}"></svg>
+        </button>
+    </div>
+
+    <div class="flex flex-1 flex-col p-5">
+        <div class="flex items-center justify-between text-sm text-neutral-500 sm:list:pr-12">
+            <span th:text="|${car.brand} · ${car.year}|">Mercedes-Benz · 2024</span>
+            <span th:replace="~{fragments/browse :: rating(${car.rating}, ${car.reviewCount})}"></span>
+        </div>
+
+        <h3 th:text="${car.name}" class="mt-1 text-lg font-semibold">Mercedes-Benz S 580</h3>
+        <p th:text="${car.trim}" class="text-sm text-neutral-500">S 580 4MATIC</p>
+
+        <ul class="mt-4 flex justify-between gap-2 border-y border-neutral-200 py-3 text-xs text-neutral-500 dark:border-neutral-800">
+            <li class="flex items-center gap-1.5"><svg th:replace="~{fragments/account :: icon('M12 14l4-4M3.3 17a10 10 0 1117.4 0', 'h-4 w-4')}"></svg><span th:text="${car.mileageLabel()}">1,200 km</span></li>
+            <li class="flex items-center gap-1.5"><svg th:replace="~{fragments/account :: icon('M3 22V4a1 1 0 011-1h9a1 1 0 011 1v18M3 22h12M14 10h2a2 2 0 012 2v3a2 2 0 004 0V8l-3-3', 'h-4 w-4')}"></svg><span th:text="${car.fuel}">Petrol</span></li>
+            <li class="flex items-center gap-1.5"><svg th:replace="~{fragments/account :: icon('M12 15a3 3 0 100-6 3 3 0 000 6zM12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1', 'h-4 w-4')}"></svg><span th:text="${car.transmission}">Automatic</span></li>
+        </ul>
+
+        <div class="mt-4 flex items-end justify-between gap-3">
+            <div>
+                <p th:if="${car.oldPrice != null}" th:text="|₦${#numbers.formatInteger(car.oldPrice, 1, 'COMMA')}|" class="text-xs text-neutral-500 line-through">₦179,000,000</p>
+                <p th:text="|₦${#numbers.formatInteger(car.price, 1, 'COMMA')}|" class="text-xl font-semibold">₦185,000,000</p>
+            </div>
+            <p class="flex items-center gap-1 text-xs text-neutral-500">
+                <svg th:replace="~{fragments/account :: icon('M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0116 0zM12 13a3 3 0 100-6 3 3 0 000 6z', 'h-3.5 w-3.5')}"></svg>
+                <span th:text="${car.location}">Lagos</span>
+            </p>
+        </div>
+
+        <div class="mt-auto flex gap-2.5 pt-4">
+            <form th:action="@{/account/cart/add/{id}(id=${car.id})}" method="post" class="flex-1">
+                <button type="submit" class="h-11 w-full rounded-lg bg-black text-sm font-medium text-white transition hover:bg-neutral-800 dark:bg-white dark:text-black dark:hover:bg-neutral-200">Add to cart</button>
+            </form>
+            <button type="button" data-compare-toggle th:attr="data-car-id=${car.id}, aria-pressed=${car.comparing}"
+                    class="inline-flex h-11 items-center gap-2 rounded-lg border border-neutral-200 px-4 text-sm font-medium transition hover:bg-neutral-100 aria-pressed:border-transparent aria-pressed:bg-black aria-pressed:text-white dark:border-neutral-800 dark:hover:bg-neutral-900 dark:aria-pressed:bg-white dark:aria-pressed:text-black">
+                <svg th:replace="~{fragments/account :: icon('M17 3l4 4-4 4M21 7H9M7 21l-4-4 4-4M3 17h12', 'h-4 w-4')}"></svg>
+                <span data-compare-label th:text="${car.comparing} ? 'Comparing' : 'Compare'">Compare</span>
+            </button>
+        </div>
+    </div>
+</article>
+
+</body>
+</html>
