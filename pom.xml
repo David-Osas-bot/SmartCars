@@ -36,6 +36,12 @@
 			<artifactId>spring-boot-starter-thymeleaf</artifactId>
 		</dependency>
 
+		<!-- FreeMarker -->
+		<dependency>
+			<groupId>org.springframework.boot</groupId>
+			<artifactId>spring-boot-starter-freemarker</artifactId>
+		</dependency>
+
 		<!-- Database / ORM -->
 		<dependency>
 			<groupId>org.springframework.boot</groupId>
@@ -112,7 +118,7 @@
             <scope>provided</scope>
         </dependency>
 
-		<dependency>
+		<dependency>2
 			<groupId>org.springframework.boot</groupId>
 			<artifactId>spring-boot-starter-security</artifactId>
 		</dependency>
