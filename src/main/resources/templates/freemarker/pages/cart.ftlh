@@ -89,7 +89,7 @@
     </article>
 </template>
 
-<script src="/js/cart-store.js" defer></script>
+<script src="/js/pages/cart-store.js" defer></script>
 <script src="/js/pages/cart.js" defer></script>
 </body>
 </html>

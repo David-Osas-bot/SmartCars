@@ -15,6 +15,6 @@ public class CartController {
 
     @GetMapping("/checkout")
     public String checkout() {
-        return "freemarker/pages/checkout";
+        return "freemarker/checkout";
     }
 }
