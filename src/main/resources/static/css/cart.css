@@ -1,0 +1,125 @@
+*,
+*::before,
+*::after { box-sizing: border-box; }
+
+body {
+    margin: 0;
+    font-family: "Outfit", system-ui, sans-serif;
+    color: #0a0a0a;
+    background: #fff;
+}
+
+.cart {
+    padding: 48px 54px;
+    max-width: 1680px;
+    margin: 0 auto;
+}
+
+.cart__header h1 {
+    margin: 0;
+    font-size: 36px;
+    font-weight: 500;
+    letter-spacing: -0.02em;
+}
+
+.cart__header p {
+    margin: 6px 0 0;
+    font-size: 16px;
+    font-weight: 300;
+    color: #666;
+}
+
+.cart__empty {
+    margin-top: 48px;
+    min-height: 400px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    border: 1px dashed #e5e5e5;
+    border-radius: 14px;
+    padding: 48px 24px;
+}
+
+.cart__icon {
+    width: 70px;
+    height: 70px;
+    border-radius: 50%;
+    display: grid;
+    place-items: center;
+    margin-bottom: 28px;
+    border: 1px solid #ececec;
+    background-image: radial-gradient(#cfcfcf 1px, transparent 1px);
+    background-size: 6px 6px;
+}
+
+.cart__icon svg {
+    background: #fff;
+    padding: 6px;
+    border-radius: 8px;
+}
+
+.cart__empty h2 {
+    margin: 0 0 8px;
+    font-size: 22px;
+    font-weight: 500;
+}
+
+.cart__empty p {
+    margin: 0 0 28px;
+    font-size: 16px;
+    font-weight: 300;
+    color: #666;
+}
+
+.btn {
+    display: inline-block;
+    padding: 12px 20px;
+    border: 0;
+    border-radius: 8px;
+    background: #000;
+    color: #fff;
+    font: inherit;
+    font-weight: 500;
+    text-decoration: none;
+    cursor: pointer;
+    transition: opacity 0.15s ease;
+}
+
+.btn:hover { opacity: 0.85; }
+
+.btn--ghost {
+    background: transparent;
+    color: #0a0a0a;
+    border: 1px solid #e5e5e5;
+}
+
+.cart__list {
+    margin-top: 32px;
+    display: grid;
+    gap: 12px;
+}
+
+.cart__item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 20px 24px;
+    border: 1px solid #ececec;
+    border-radius: 12px;
+}
+
+.cart__item h3 { margin: 0 0 4px; font-weight: 500; }
+.cart__item p  { margin: 0; color: #666; font-weight: 300; }
+
+@media (max-width: 640px) {
+    .cart { padding: 32px 20px; }
+}
+
+
+[hidden] { display: none !important; }
+
+.done { text-align: center; padding: 72px 24px; }
+.done h2 { font-size: 26px; font-weight: 500; margin-bottom: 10px; }
+.done p { color: var(--muted); font-weight: 300; margin-bottom: 28px; }
