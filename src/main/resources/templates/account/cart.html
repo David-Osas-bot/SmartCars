@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="en" class="group" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Cart | SmartCars</title>
+    <meta name="robots" content="noindex" />
+
+    <script>
+        try {
+            if (localStorage.getItem('theme') === 'dark') document.documentElement.classList.add('dark');
+            if (localStorage.getItem('sidebar') === 'collapsed') document.documentElement.dataset.collapsed = 'true';
+        } catch (e) { /* ignore */ }
+    </script>
+
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7'/%3E%3Ctext x='16' y='22' font-size='15' font-family='Arial' font-weight='700' text-anchor='middle' fill='white'%3ESC%3C/text%3E%3C/svg%3E" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet" />
+
+    <script th:src="@{/js/main.js}" defer></script>
+    <script th:src="@{/js/cart-store.js}" defer></script>
+    <script th:src="@{/js/pages/cart.js}" defer></script>
+    <meta name="_csrf" th:content="${_csrf?.token}" />
+    <meta name="_csrf_header" th:content="${_csrf?.headerName}" />
+
+    <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            future: { hoverOnlyWhenSupported: true },
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'system-ui', 'sans-serif'],
+                        display: ['"Instrument Serif"', 'Georgia', 'serif'],
+                        mono: ['"JetBrains Mono"', 'ui-monospace', 'monospace'],
+                    },
+                },
+            },
+        };
+    </script>
+    <style>
+        :focus-visible { outline: 2px solid currentColor; outline-offset: 2px; }
+        @media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition-duration: .01ms !important; } }
+    </style>
+</head>
+
+<body class="bg-white font-sans text-neutral-900 antialiased dark:bg-black dark:text-white">
+<a href="#main"
+   class="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[100] focus:rounded-lg focus:bg-white focus:px-4 focus:py-2 focus:text-black">
+    Skip to content
+</a>
+
+<div class="flex h-screen">
+    <aside th:replace="~{fragments/account :: sidebar}"></aside>
+
+    <div class="flex min-w-0 flex-1 flex-col">
+        <header th:replace="~{fragments/account :: topbar}"></header>
+
+        <main id="main" class="flex-1 space-y-8 overflow-y-auto p-4 sm:p-6 lg:p-8">
+
+            <header>
+                <h1 class="text-3xl font-semibold tracking-tight">Your cart</h1>
+                <p data-count class="mt-1 text-sm text-neutral-500">0 cars</p>
+            </header>
+
+            <!-- Empty state -->
+            <section data-empty
+                     class="flex hidden flex-col items-center justify-center rounded-xl border border-dashed border-neutral-300 px-6 py-20 text-center dark:border-neutral-800">
+                <div class="mb-6 grid h-[70px] w-[70px] place-items-center rounded-full border border-neutral-200 bg-[radial-gradient(#d4d4d4_1px,transparent_1px)] [background-size:6px_6px] dark:border-neutral-800 dark:bg-[radial-gradient(#404040_1px,transparent_1px)]">
+                    <svg th:replace="~{fragments/account :: icon('M6 2L3 6v14a2 2 0 002 2h14a2 2 0 002-2V6l-3-4zM3 6h18M16 10a4 4 0 01-8 0', 'h-10 w-10 rounded-lg bg-white p-2 dark:bg-black')}"></svg>
+                </div>
+                <h2 class="text-xl font-semibold">Your cart is empty</h2>
+                <p class="mt-1 text-sm text-neutral-500">Find a car you love and add it here.</p>
+                <a th:href="@{/account/orders}"
+                   class="mt-6 inline-flex h-11 items-center rounded-lg bg-black px-5 text-sm font-medium text-white transition hover:bg-neutral-800 dark:bg-white dark:text-black dark:hover:bg-neutral-200">
+                    Browse cars
+                </a>
+            </section>
+
+            <!-- Cart with items -->
+            <div data-filled class="grid hidden gap-6 lg:grid-cols-[minmax(0,1fr)_380px] lg:items-start">
+                <section data-list aria-label="Cart items"
+                         class="divide-y divide-neutral-200 rounded-xl border border-neutral-200 px-5 dark:divide-neutral-800 dark:border-neutral-800"></section>
+
+                <aside aria-label="Order summary"
+                       class="rounded-xl border border-neutral-200 p-5 dark:border-neutral-800">
+                    <h2 class="text-lg font-semibold">Order summary</h2>
+
+                    <dl data-summary class="mt-4">
+                        <div class="flex items-baseline justify-between py-2 text-sm">
+                            <dt class="text-neutral-500">Subtotal</dt><dd data-out="subtotal" class="tabular-nums">₦0</dd>
+                        </div>
+                        <div data-discount-row class="flex hidden items-baseline justify-between py-2 text-sm">
+                            <dt class="text-neutral-500">Discount</dt><dd data-out="discount" class="tabular-nums">₦0</dd>
+                        </div>
+                        <div class="flex items-baseline justify-between py-2 text-sm">
+                            <dt class="text-neutral-500">VAT (7.5%)</dt><dd data-out="vat" class="tabular-nums">₦0</dd>
+                        </div>
+                        <div class="flex items-baseline justify-between py-2 text-sm">
+                            <dt class="text-neutral-500">Delivery</dt><dd data-out="delivery" class="tabular-nums">₦0</dd>
+                        </div>
+                        <div class="mt-2 flex items-baseline justify-between border-t border-neutral-200 pt-4 dark:border-neutral-800">
+                            <dt class="text-sm font-semibold">Total</dt>
+                            <dd data-out="total" class="text-2xl font-semibold tabular-nums">₦0</dd>
+                        </div>
+                    </dl>
+
+                    <div class="mt-5 flex gap-2">
+                        <label class="flex flex-1 items-center gap-2 rounded-lg border border-neutral-200 px-3 text-neutral-500 focus-within:border-black dark:border-neutral-800 dark:focus-within:border-white">
+                            <svg th:replace="~{fragments/account :: icon('M20.59 13.41l-7.17 7.17a2 2 0 01-2.83 0L2 12V2h10l8.59 8.59a2 2 0 010 2.82zM7 7h.01', 'h-4 w-4')}"></svg>
+                            <span class="sr-only">Promo code</span>
+                            <input data-promo-input type="text" placeholder="Promo code" autocomplete="off"
+                                   class="h-11 w-full bg-transparent text-sm text-neutral-900 placeholder:text-neutral-500 focus:outline-none dark:text-white" />
+                        </label>
+                        <button type="button" data-promo-apply
+                                class="h-11 rounded-lg border border-neutral-200 px-4 text-sm font-medium transition hover:bg-neutral-100 dark:border-neutral-800 dark:hover:bg-neutral-900">
+                            Apply
+                        </button>
+                    </div>
+                    <p data-promo-msg role="status" class="mt-2 hidden text-xs text-neutral-500"></p>
+
+                    <a th:href="@{/account/checkout}"
+                       class="mt-4 flex h-12 w-full items-center justify-center rounded-lg bg-black text-sm font-medium text-white transition hover:bg-neutral-800 dark:bg-white dark:text-black dark:hover:bg-neutral-200">
+                        Proceed to checkout
+                    </a>
+
+                    <ul class="mt-5 flex justify-between gap-2 border-t border-neutral-200 pt-5 text-xs text-neutral-500 dark:border-neutral-800">
+                        <li class="flex flex-1 flex-col items-center gap-2 text-center">
+                            <svg th:replace="~{fragments/account :: icon('M5 11h14a2 2 0 012 2v7a2 2 0 01-2 2H5a2 2 0 01-2-2v-7a2 2 0 012-2zM7 11V7a5 5 0 0110 0v4', 'h-5 w-5 text-black dark:text-white')}"></svg>
+                            Secure Paystack
+                        </li>
+                        <li class="flex flex-1 flex-col items-center gap-2 text-center">
+                            <svg th:replace="~{fragments/account :: icon('M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10zM9 12l2 2 4-4', 'h-5 w-5 text-black dark:text-white')}"></svg>
+                            Warranty
+                        </li>
+                        <li class="flex flex-1 flex-col items-center gap-2 text-center">
+                            <svg th:replace="~{fragments/account :: icon('M1 3h15v13H1zM16 8h4l3 3v5h-7zM8 18.5a2.5 2.5 0 11-5 0 2.5 2.5 0 015 0zM21 18.5a2.5 2.5 0 11-5 0 2.5 2.5 0 015 0z', 'h-5 w-5 text-black dark:text-white')}"></svg>
+                            Insured delivery
+                        </li>
+                    </ul>
+                </aside>
+            </div>
+
+            <!-- Saved for later -->
+            <section data-saved class="hidden">
+                <h2 class="text-xl font-semibold">Saved for later</h2>
+                <div data-saved-grid class="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4"></div>
+            </section>
+        </main>
+    </div>
+</div>
+
+<!-- Row for one cart item (cloned by cart.js) -->
+<template id="item-tpl">
+    <article data-item class="flex flex-col gap-5 py-5 sm:flex-row">
+        <div class="aspect-[3/2] w-full shrink-0 overflow-hidden rounded-lg bg-neutral-200 sm:w-56 dark:bg-neutral-800">
+            <img data-f="image" alt="" class="h-full w-full object-cover grayscale" />
+        </div>
+        <div class="min-w-0 flex-1">
+            <div class="flex items-start justify-between gap-4">
+                <div class="min-w-0">
+                    <h3 data-f="name" class="truncate text-lg font-semibold"></h3>
+                    <p data-f="subtitle" class="text-sm text-neutral-500"></p>
+                </div>
+                <p data-f="line" class="shrink-0 text-lg font-semibold tabular-nums"></p>
+            </div>
+
+            <div class="mt-4 space-y-2.5 text-sm">
+                <label class="flex cursor-pointer items-center gap-3">
+                    <input type="checkbox" data-addon="warranty" class="h-[18px] w-[18px] shrink-0 accent-black dark:accent-white" />
+                    <span>Extended 36-month warranty <span data-addon-price="warranty" class="ml-1 text-neutral-500"></span></span>
+                </label>
+                <label class="flex cursor-pointer items-center gap-3">
+                    <input type="checkbox" data-addon="insurance" class="h-[18px] w-[18px] shrink-0 accent-black dark:accent-white" />
+                    <span>Comprehensive insurance (1 yr) <span data-addon-price="insurance" class="ml-1 text-neutral-500"></span></span>
+                </label>
+            </div>
+
+            <div class="mt-4 flex gap-5 text-sm font-medium">
+                <button type="button" data-action="save" class="inline-flex items-center gap-1.5 hover:underline">
+                    <svg th:replace="~{fragments/account :: icon('M19 21l-7-4-7 4V5a2 2 0 012-2h10a2 2 0 012 2z', 'h-4 w-4')}"></svg>
+                    Save for later
+                </button>
+                <button type="button" data-action="remove" class="inline-flex items-center gap-1.5 hover:underline">
+                    <svg th:replace="~{fragments/account :: icon('M3 6h18M19 6v14a2 2 0 01-2 2H7a2 2 0 01-2-2V6M8 6V4a2 2 0 012-2h4a2 2 0 012 2v2', 'h-4 w-4')}"></svg>
+                    Remove
+                </button>
+            </div>
+        </div>
+    </article>
+</template>
+
+<!-- Card for one saved car (cloned by cart.js) -->
+<template id="saved-tpl">
+    <article data-saved-item class="rounded-xl border border-neutral-200 p-4 dark:border-neutral-800">
+        <div class="aspect-[3/2] overflow-hidden rounded-lg bg-neutral-200 dark:bg-neutral-800">
+            <img data-f="image" alt="" class="h-full w-full object-cover grayscale" />
+        </div>
+        <h3 data-f="name" class="mt-3 truncate font-semibold"></h3>
+        <p data-f="price" class="text-sm text-neutral-500"></p>
+        <button type="button" data-action="move"
+                class="mt-3 h-10 w-full rounded-lg border border-neutral-200 text-sm font-medium transition hover:bg-neutral-100 dark:border-neutral-800 dark:hover:bg-neutral-900">
+            Move to cart
+        </button>
+    </article>
+</template>
+
+<script>
+    document.querySelector('[data-sidebar-toggle]')?.addEventListener('click', () => {
+        const root = document.documentElement;
+        const collapsed = root.dataset.collapsed !== 'true';
+        root.dataset.collapsed = String(collapsed);
+        try { localStorage.setItem('sidebar', collapsed ? 'collapsed' : 'open'); } catch (e) { /* ignore */ }
+    });
+</script>
+</body>
+</html>

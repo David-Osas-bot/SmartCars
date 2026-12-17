@@ -1,11 +1,21 @@
 <!DOCTYPE html>
 <html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Browse Cars | SmartCars</title>
+    <meta name="robots" content="noindex" />
+
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7'/%3E%3Ctext x='16' y='22' font-size='15' font-family='Arial' font-weight='700' text-anchor='middle' fill='white'%3ESC%3C/text%3E%3C/svg%3E" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet" />
++
+    <script th:src="@{/js/cart-store.js}" defer></script>
+    <script th:src="@{/js/main.js}" defer></script>
+    <script th:src="@{/js/pages/browse.js}" defer></script>
+</head>
 <body>
-<!--
-  Fragments used only by account/browse.html.
-  `list:` is a custom Tailwind variant (see the config in browse.html): it applies when <html data-view="list">.
-  One card markup serves both layouts, so grid <-> list is a CSS-only switch.
--->
 
 <!-- ============ Filter group: radio buttons styled as pills. `selected` may be null ============ -->
 <fieldset th:fragment="chipGroup(title, name, options, selected)"
@@ -94,9 +104,20 @@
         </div>
 
         <div class="mt-auto flex gap-2.5 pt-4">
-            <form th:action="@{/account/cart/add/{id}(id=${car.id})}" method="post" class="flex-1">
-                <button type="submit" class="h-11 w-full rounded-lg bg-black text-sm font-medium text-white transition hover:bg-neutral-800 dark:bg-white dark:text-black dark:hover:bg-neutral-200">Add to cart</button>
-            </form>
+                <button
+                        type="button"
+                        data-add-to-cart
+                        th:attr="
+                            data-car-id=${car.id},
+                            data-car-name=${car.name},
+                            data-car-subtitle=${car.trim},
+                            data-car-price=${car.price},
+                            data-car-image=${car.imageUrl()}
+                        "
+                        class="h-11 flex-1 rounded-lg bg-black text-sm font-medium text-white transition hover:bg-neutral-800 dark:bg-white dark:text-black dark:hover:bg-neutral-200">
+                    Add to cart
+                </button>
+
             <button type="button" data-compare-toggle th:attr="data-car-id=${car.id}, aria-pressed=${car.comparing}"
                     class="inline-flex h-11 items-center gap-2 rounded-lg border border-neutral-200 px-4 text-sm font-medium transition hover:bg-neutral-100 aria-pressed:border-transparent aria-pressed:bg-black aria-pressed:text-white dark:border-neutral-800 dark:hover:bg-neutral-900 dark:aria-pressed:bg-white dark:aria-pressed:text-black">
                 <svg th:replace="~{fragments/account :: icon('M17 3l4 4-4 4M21 7H9M7 21l-4-4 4-4M3 17h12', 'h-4 w-4')}"></svg>
