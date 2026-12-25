@@ -1,9 +1,6 @@
 package com.smartcars.browse;
 
-import java.util.Arrays;
-import java.util.Comparator;
-import java.util.List;
-import java.util.Set;
+import java.util.*;
 
 import org.springframework.stereotype.Service;
 import com.smartcars.browse.CarItem;
@@ -14,6 +11,10 @@ import com.smartcars.browse.CarItem;
  */
 @Service
 public class CarCatalogue {
+
+    public Optional<CarItem> findById(long id) {
+        return CARS.stream().filter(c -> c.id() == id).findFirst();
+    }
 
     public record SearchResult(List<CarItem> items, int total) {
         public boolean hasMore() { return items.size() < total; }
