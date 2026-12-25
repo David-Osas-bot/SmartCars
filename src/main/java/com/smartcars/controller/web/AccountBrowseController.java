@@ -15,10 +15,12 @@ import org.springframework.web.bind.annotation.RequestParam;
 
 import com.smartcars.browse.CarCatalogue;
 import com.smartcars.browse.CarFilter;
+import com.smartcars.browse.Wishlist;
 
 @Controller
-@RequestMapping("/browse")
+@RequestMapping("/account/browse")
 public class AccountBrowseController {
+
 
     private static final long PRICE_CEILING = 300_000_000L; // slider max = "Any"
     private static final long PRICE_STEP = 5_000_000L;
@@ -67,9 +69,11 @@ public class AccountBrowseController {
             Option.of("mileage", "Lowest mileage"));
 
     private final CarCatalogue catalogue;
+    private final Wishlist wishlist;
 
-    public AccountBrowseController(CarCatalogue catalogue) {
+    public AccountBrowseController(CarCatalogue catalogue, Wishlist wishlist) {
         this.catalogue = catalogue;
+        this.wishlist = wishlist;
     }
 
     @GetMapping
@@ -89,7 +93,9 @@ public class AccountBrowseController {
         model.addAttribute("priceStep", PRICE_STEP);
         model.addAttribute("activeFilters", activeFilters(filter));
 
-        model.addAttribute("cars", result.items());
+        model.addAttribute("cars", result.items().stream()
+        .map(c -> c.withSaved(wishlist.contains(c.id()))).toList());
+        model.addAttribute("wishlistCount", wishlist.ids().size());
         model.addAttribute("total", result.total());
         model.addAttribute("hasMore", result.hasMore());
         model.addAttribute("loadMoreUrl", filter.url(null, filter.limit() + CarFilter.PAGE_SIZE));
