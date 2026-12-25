@@ -31,11 +31,24 @@
         const ok = await sync(`${endpoint}/${button.dataset.carId}`, add);
         button.disabled = false;
         if (!ok) apply(!add);
+        return ok;
     }
 
-    document.addEventListener('click', (event) => {
+    document.addEventListener('click', async (event) => {
         const wishlist = event.target.closest('[data-wishlist-toggle]');
-        if (wishlist) return toggle(wishlist, '/account/wishlist');
+        if (wishlist) {
+            if (await toggle(wishlist, '/account/wishlist')) {
+                const saved = wishlist.getAttribute('aria-pressed') === 'true';
+                const badge = document.querySelector('[data-badge="Wishlist"]');
+                if (badge) {
+                    const count = Math.max(0, Number(badge.textContent) + (saved ? 1 : -1));
+                    badge.textContent = count;
+                    badge.classList.toggle('hidden', count === 0);
+                }
+                wishlist.dispatchEvent(new CustomEvent('wishlist:changed', { bubbles: true, detail: { saved } }));
+            }
+            return;
+        }
 
         const compare = event.target.closest('[data-compare-toggle]');
         if (compare) {
