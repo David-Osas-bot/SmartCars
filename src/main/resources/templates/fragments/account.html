@@ -15,8 +15,9 @@
                              : 'text-neutral-500 hover:bg-neutral-100 hover:text-black dark:text-neutral-400 dark:hover:bg-neutral-900 dark:hover:text-white'">
     <svg th:replace="~{fragments/account :: icon(${d}, 'h-[18px] w-[18px] shrink-0')}"></svg>
     <span class="flex-1 group-data-[collapsed=true]:hidden" th:text="${label}">Label</span>
-    <span th:if="${badge != null and badge > 0}" th:text="${badge}"
-          class="rounded bg-neutral-100 px-1.5 text-[11px] font-medium text-neutral-700 group-data-[collapsed=true]:hidden dark:bg-neutral-800 dark:text-neutral-300">2</span>
+    <span th:if="${badge != null}" th:text="${badge}" th:attr="data-badge=${label}"
+          class="rounded px-1.5 text-[11px] font-medium group-data-[collapsed=true]:hidden"
+          th:classappend="|${active ? 'bg-neutral-800 text-white dark:bg-neutral-200 dark:text-black' : 'bg-neutral-100 text-neutral-700 dark:bg-neutral-800 dark:text-neutral-300'} ${badge == 0 ? 'hidden' : ''}|">2</span>
 </a>
 
 <!-- ============ Sidebar ============ -->
@@ -31,10 +32,10 @@
         <p class="px-3 pb-2 pt-1 text-[11px] font-semibold uppercase tracking-[0.2em] text-neutral-500 group-data-[collapsed=true]:hidden">My account</p>
 
         <a th:replace="~{fragments/account :: navLink('Overview', '/account/overview', 'M3 3h7v9H3zM14 3h7v5h-7zM14 12h7v9h-7zM3 16h7v5H3z', null)}"></a>
-        <a th:replace="~{fragments/account :: navLink('Browse cars', '/browse', 'M21 21l-4.3-4.3M11 19a8 8 0 100-16 8 8 0 000 16z', null)}"></a>
+        <a th:replace="~{fragments/account :: navLink('Browse cars', '/account/browse', 'M21 21l-4.3-4.3M11 19a8 8 0 100-16 8 8 0 000 16z', null)}"></a>
         <a th:replace="~{fragments/account :: navLink('Orders', '/account/orders', 'M21 8l-9-5-9 5v8l9 5 9-5zM3 8l9 5 9-5M12 13v8', null)}"></a>
         <a th:replace="~{fragments/account :: navLink('Cart', '/account/cart', 'M6 2L3 6v14a2 2 0 002 2h14a2 2 0 002-2V6l-3-4zM3 6h18M16 10a4 4 0 01-8 0', null)}"></a>
-        <a th:replace="~{fragments/account :: navLink('Wishlist', '/account/wishlist', 'M20.8 4.6a5.5 5.5 0 00-7.8 0L12 5.7l-1-1.1a5.5 5.5 0 00-7.8 7.8l1 1.1L12 21l7.8-7.5 1-1.1a5.5 5.5 0 000-7.8z', null)}"></a>
+        <a th:replace="~{fragments/account :: navLink('Wishlist', '/account/wishlist', 'M20.8 4.6a5.5 5.5 0 00-7.8 0L12 5.7l-1-1.1a5.5 5.5 0 00-7.8 7.8l1 1.1L12 21l7.8-7.5 1-1.1a5.5 5.5 0 000-7.8z', ${wishlistCount})}"></a>
         <a th:replace="~{fragments/account :: navLink('Payments', '/account/payments', 'M2 5h20v14H2zM2 10h20', null)}"></a>
         <a th:replace="~{fragments/account :: navLink('Test drives', '/account/test-drives', 'M8 2v4M16 2v4M3 6h18v15H3zM3 10h18M9 16l2 2 4-4', null)}"></a>
         <a th:replace="~{fragments/account :: navLink('Messages', '/account/messages', 'M21 15a2 2 0 01-2 2H7l-4 4V5a2 2 0 012-2h14a2 2 0 012 2z', ${unreadMessages})}"></a>
