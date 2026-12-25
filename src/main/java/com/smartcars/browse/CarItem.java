@@ -8,6 +8,11 @@ public record CarItem(long id, String slug, String name, String brand, int year,
                       String colour, String location, int mileageKm, long price, Long oldPrice,
                       double rating, int reviewCount, String badge, boolean saved, boolean comparing) {
 
+    public CarItem withSaved(boolean value) {
+        return new CarItem(id, slug, name, brand, year, trim, categories, condition, fuel, transmission,
+                colour, location, mileageKm, price, oldPrice, rating, reviewCount, badge, value, comparing);
+    }
+
     public String imageUrl() {
         return "/images/cars/" + slug + ".jpg";
     }
