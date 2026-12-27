@@ -21,6 +21,8 @@
     <script th:src="@{/js/main.js}" defer></script>
     <script th:src="@{/js/cart-store.js}" defer></script>
     <script th:src="@{/js/pages/checkout.js}" defer></script>
+    <script th:src="@{/js/prefs.js}"></script>
+
     <meta name="_csrf" th:content="${_csrf?.token}" />
     <meta name="_csrf_header" th:content="${_csrf?.headerName}" />
 
@@ -58,7 +60,7 @@
     <div class="flex min-w-0 flex-1 flex-col">
         <header th:replace="~{fragments/account :: topbar}"></header>
 
-        <main id="main" class="flex-1 space-y-6 overflow-y-auto p-4 sm:p-6 lg:p-8">
+        <main id="main" class="relativerelativeflex-1 space-y-6 overflow-y-auto p-4 sm:p-6 lg:p-8">
 
             <div>
                 <a th:href="@{/account/cart}"
