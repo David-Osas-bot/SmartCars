@@ -1,10 +1,120 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" class="group" xmlns:th="http://www.thymeleaf.org">
 <head>
-  <meta charset="UTF-8">
-  <title>$Title$</title>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Support | SmartCars</title>
+    <meta name="robots" content="noindex" />
+
+    <!-- Apply saved theme and sidebar state before first paint (no flash) -->
+    <script>
+        try {
+            if (localStorage.getItem('theme') === 'dark') document.documentElement.classList.add('dark');
+            if (localStorage.getItem('sidebar') === 'collapsed') document.documentElement.dataset.collapsed = 'true';
+        } catch (e) { /* ignore */ }
+    </script>
+
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7'/%3E%3Ctext x='16' y='22' font-size='15' font-family='Arial' font-weight='700' text-anchor='middle' fill='white'%3ESC%3C/text%3E%3C/svg%3E" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet" />
+
+    <!-- Load ONCE (a second copy doubles every listener) -->
+    <script th:src="@{/js/main.js}" defer></script>
+    <script th:src="@{/js/cart-store.js}" defer></script>
+    <script th:src="@{/js/pages/support.js}" defer></script>
+
+    <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+    <script th:inline="none">
+        tailwind.config = {
+            darkMode: 'class',
+            future: { hoverOnlyWhenSupported: true },
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'system-ui', 'sans-serif'],
+                        display: ['"Instrument Serif"', 'Georgia', 'serif'],
+                        mono: ['"JetBrains Mono"', 'ui-monospace', 'monospace'],
+                    },
+                },
+            },
+        };
+    </script>
+    <style>
+        :focus-visible { outline: 2px solid currentColor; outline-offset: 2px; }
+        @media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition-duration: .01ms !important; } }
+    </style>
 </head>
-<body>
-$END$
+
+<body class="bg-white font-sans text-neutral-900 antialiased dark:bg-black dark:text-white">
+<a href="#main"
+   class="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[100] focus:rounded-lg focus:bg-white focus:px-4 focus:py-2 focus:text-black">
+    Skip to content
+</a>
+
+<div class="relative flex h-screen overflow-hidden">
+    <aside th:replace="~{fragments/account :: sidebar}"></aside>
+
+    <div class="flex min-w-0 flex-1 flex-col">
+        <header th:replace="~{fragments/account :: topbar}"></header>
+
+        <main id="main" class="relative flex-1 overflow-y-auto p-4 sm:p-6 lg:p-8">
+
+            <h1 class="font-display text-4xl tracking-tight sm:text-5xl">Support</h1>
+            <p class="mt-2 text-sm text-neutral-500">We usually reply within 2 hours.</p>
+
+            <div class="mt-8 grid gap-5 md:grid-cols-3">
+                <a th:href="@{/account/messages}" class="flex items-center gap-4 rounded-xl border border-neutral-200 dark:border-neutral-800 p-6 font-semibold transition hover:bg-neutral-100 dark:hover:bg-neutral-900"><svg th:replace="~{fragments/account :: icon('M21 11.5a8.5 8.5 0 01-12.4 7.6L3 21l1.9-5.6A8.5 8.5 0 1121 11.5z', 'h-5 w-5 shrink-0')}"></svg>Live chat</a>
+                <a href="#help" class="flex items-center gap-4 rounded-xl border border-neutral-200 dark:border-neutral-800 p-6 font-semibold transition hover:bg-neutral-100 dark:hover:bg-neutral-900"><svg th:replace="~{fragments/account :: icon('M12 7v14M12 7C10 4 6 4 3 4v14c3 0 7 0 9 3 2-3 6-3 9-3V4c-3 0-7 0-9 3z', 'h-5 w-5 shrink-0')}"></svg>Help centre</a>
+                <a href="tel:+2348007627848" class="flex items-center gap-4 rounded-xl border border-neutral-200 dark:border-neutral-800 p-6 font-semibold transition hover:bg-neutral-100 dark:hover:bg-neutral-900"><svg th:replace="~{fragments/account :: icon('M22 17v3a2 2 0 01-2 2A18 18 0 012 4a2 2 0 012-2h3l2 5-2.500 2a16 16 0 007.500 7.500l2-2.500z', 'h-5 w-5 shrink-0')}"></svg>Call +234 800 762 7848</a>
+            </div>
+
+            <div class="mt-5 grid gap-8 xl:grid-cols-2">
+                <section class="rounded-xl border border-neutral-200 dark:border-neutral-800">
+                    <h2 class="border-b border-neutral-200 dark:border-neutral-800 p-6 font-semibold">New ticket</h2>
+                    <form data-ticket class="space-y-5 p-6 text-sm">
+                        <label class="block">Subject<input name="subject" required maxlength="100" class="mt-1 w-full rounded-lg border border-neutral-200 dark:border-neutral-800 bg-white px-4 dark:bg-black h-12" /></label>
+                        <label class="block">Category
+                            <select name="category" class="mt-1 w-full rounded-lg border border-neutral-200 dark:border-neutral-800 bg-white px-4 dark:bg-black h-12">
+                                <option>Order &amp; delivery</option><option>Payments</option><option>Test drives</option><option>Account</option><option>Other</option>
+                            </select>
+                        </label>
+                        <label class="block">Message<textarea name="message" required maxlength="2000" rows="5" class="mt-1 w-full rounded-lg border border-neutral-200 dark:border-neutral-800 bg-white px-4 dark:bg-black py-3"></textarea></label>
+                        <button type="submit" class="h-11 rounded-lg bg-black px-5 text-sm font-medium text-white dark:bg-white dark:text-black">Submit ticket</button>
+                        <p data-status role="status" class="text-neutral-500"></p>
+                    </form>
+                </section>
+
+                <section class="rounded-xl border border-neutral-200 dark:border-neutral-800">
+                    <h2 class="border-b border-neutral-200 dark:border-neutral-800 p-6 font-semibold">My tickets</h2>
+                    <ul data-tickets class="px-6 py-3 text-sm">
+                        <li class="flex items-center justify-between gap-4 border-b border-neutral-200 dark:border-neutral-800 py-4 last:border-0">
+                            <div class="min-w-0"><p class="break-words font-semibold">Delivery date change</p><p class="text-neutral-500">#T-2304</p></div>
+                            <span class="rounded border border-neutral-200 dark:border-neutral-800 px-2 py-0.5 text-[11px] font-semibold tracking-wide">OPEN</span>
+                        </li>
+                        <li class="flex items-center justify-between gap-4 border-b border-neutral-200 dark:border-neutral-800 py-4 last:border-0">
+                            <div class="min-w-0"><p class="break-words font-semibold">Invoice copy</p><p class="text-neutral-500">#T-2187</p></div>
+                            <span class="rounded border border-neutral-200 dark:border-neutral-800 px-2 py-0.5 text-[11px] font-semibold tracking-wide">CLOSED</span>
+                        </li>
+                    </ul>
+                </section>
+            </div>
+
+            <section id="help" class="mt-8 rounded-xl border border-neutral-200 dark:border-neutral-800 p-6 text-sm">
+                <h2 class="text-base font-semibold">Help centre</h2>
+                <details class="border-b border-neutral-200 dark:border-neutral-800 py-4 last:border-0"><summary class="cursor-pointer font-medium">How do I download an invoice?</summary><p class="mt-2 text-neutral-500">Open Payments and press the download icon beside the transaction.</p></details><details class="border-b border-neutral-200 dark:border-neutral-800 py-4 last:border-0"><summary class="cursor-pointer font-medium">How do I reschedule a test drive?</summary><p class="mt-2 text-neutral-500">Open Test drives and press Reschedule on the booking.</p></details><details class="border-b border-neutral-200 dark:border-neutral-800 py-4 last:border-0"><summary class="cursor-pointer font-medium">Where are my saved cars?</summary><p class="mt-2 text-neutral-500">Open Wishlist from the sidebar.</p></details>
+            </section>
+        </main>
+    </div>
+</div>
+
+<script>
+    document.querySelector('[data-sidebar-toggle]')?.addEventListener('click', () => {
+        const root = document.documentElement;
+        const collapsed = root.dataset.collapsed !== 'true';
+        root.dataset.collapsed = String(collapsed);
+        try { localStorage.setItem('sidebar', collapsed ? 'collapsed' : 'open'); } catch (e) { /* ignore */ }
+    });
+</script>
 </body>
 </html>

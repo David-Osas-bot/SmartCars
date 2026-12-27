@@ -1,10 +1,156 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" class="group" xmlns:th="http://www.thymeleaf.org">
 <head>
-  <meta charset="UTF-8">
-  <title>$Title$</title>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Notifications | SmartCars</title>
+    <meta name="robots" content="noindex" />
+
+    <!-- Apply saved theme and sidebar state before first paint (no flash) -->
+    <script>
+        try {
+            if (localStorage.getItem('theme') === 'dark') document.documentElement.classList.add('dark');
+            if (localStorage.getItem('sidebar') === 'collapsed') document.documentElement.dataset.collapsed = 'true';
+        } catch (e) { /* ignore */ }
+    </script>
+
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7'/%3E%3Ctext x='16' y='22' font-size='15' font-family='Arial' font-weight='700' text-anchor='middle' fill='white'%3ESC%3C/text%3E%3C/svg%3E" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet" />
+
+    <!-- Load ONCE (a second copy doubles every listener) -->
+    <script th:src="@{/js/main.js}" defer></script>
+    <script th:src="@{/js/cart-store.js}" defer></script>
+    <script th:src="@{/js/pages/notifications.js}" defer></script>
+    <script th:src="@{/js/prefs.js}"></script>
+
+
+    <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+    <script th:inline="none">
+        tailwind.config = {
+            darkMode: 'class',
+            future: { hoverOnlyWhenSupported: true },
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'system-ui', 'sans-serif'],
+                        display: ['"Instrument Serif"', 'Georgia', 'serif'],
+                        mono: ['"JetBrains Mono"', 'ui-monospace', 'monospace'],
+                    },
+                },
+            },
+        };
+    </script>
+    <style>
+        :focus-visible { outline: 2px solid currentColor; outline-offset: 2px; }
+        @media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition-duration: .01ms !important; } }
+    </style>
 </head>
-<body>
-$END$
+
+<body class="bg-white font-sans text-neutral-900 antialiased dark:bg-black dark:text-white">
+<a href="#main"
+   class="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[100] focus:rounded-lg focus:bg-white focus:px-4 focus:py-2 focus:text-black">
+    Skip to content
+</a>
+
+<div class="flex h-screen">
+    <aside th:replace="~{fragments/account :: sidebar}"></aside>
+
+    <div class="flex min-w-0 flex-1 flex-col">
+        <header th:replace="~{fragments/account :: topbar}"></header>
+
+        <main id="main" class="relative flex-1 overflow-y-auto p-4 sm:p-6 lg:p-8">
+
+            <div class="flex flex-wrap items-center justify-between gap-4">
+                <div>
+                    <h1 class="font-display text-4xl tracking-tight sm:text-5xl">Notifications</h1>
+                    <p data-unread-count aria-live="polite" class="mt-2 text-sm text-neutral-500">3 unread</p>
+                </div>
+                <button type="button" data-read-all class="inline-flex h-11 items-center gap-2 rounded-lg border border-neutral-200 px-5 text-sm font-medium shadow-sm transition hover:bg-neutral-100 disabled:opacity-50 dark:border-neutral-800 dark:hover:bg-neutral-900">
+                    <svg th:replace="~{fragments/account :: icon('M2 13l4 4L15 8M11 16l1 1L22 7', 'h-4 w-4')}"></svg>
+                    Mark all read
+                </button>
+            </div>
+
+            <ul class="mt-8 divide-y divide-neutral-200 overflow-hidden rounded-xl border border-neutral-200 dark:divide-neutral-800 dark:border-neutral-800">
+                <li>
+                    <button type="button" data-id="transit" data-unread class="group/n flex w-full items-center gap-5 p-6 text-left data-[unread]:bg-neutral-50 dark:data-[unread]:bg-neutral-950">
+                        <span class="grid h-12 w-12 shrink-0 place-items-center rounded-full border border-neutral-200 group-data-[unread]/n:border-black group-data-[unread]/n:bg-black group-data-[unread]/n:text-white dark:border-neutral-800 dark:group-data-[unread]/n:bg-white dark:group-data-[unread]/n:text-black">
+                            <svg th:replace="~{fragments/account :: icon('M3 6h11v10H3zM14 10h4l3 3v3h-7M7 19a2 2 0 100-4 2 2 0 000 4zM17 19a2 2 0 100-4 2 2 0 000 4z', 'h-5 w-5')}"></svg>
+                        </span>
+                        <span class="min-w-0 flex-1">
+                            <span class="block group-data-[unread]/n:font-semibold">Your Lexus LX 600 is in transit</span>
+                            <span class="block text-sm text-neutral-500">Expected delivery Thursday, 10am – 2pm.</span>
+                        </span>
+                        <span class="self-start text-xs text-neutral-500">2 min ago</span>
+                        <span class="invisible h-2.5 w-2.5 self-start rounded-full bg-black group-data-[unread]/n:visible dark:bg-white"><span class="sr-only">Unread indicator</span></span>
+                    </button>
+                </li>
+                <li>
+                    <button type="button" data-id="price" data-unread class="group/n flex w-full items-center gap-5 p-6 text-left data-[unread]:bg-neutral-50 dark:data-[unread]:bg-neutral-950">
+                        <span class="grid h-12 w-12 shrink-0 place-items-center rounded-full border border-neutral-200 group-data-[unread]/n:border-black group-data-[unread]/n:bg-black group-data-[unread]/n:text-white dark:border-neutral-800 dark:group-data-[unread]/n:bg-white dark:group-data-[unread]/n:text-black">
+                            <svg th:replace="~{fragments/account :: icon('M3 7l6 6 4-4 8 8M15 17h6v-6', 'h-5 w-5')}"></svg>
+                        </span>
+                        <span class="min-w-0 flex-1">
+                            <span class="block group-data-[unread]/n:font-semibold">Price drop on Porsche 911 Carrera S</span>
+                            <span class="block text-sm text-neutral-500">Now ₦168,500,000 — down ₦10,500,000.</span>
+                        </span>
+                        <span class="self-start text-xs text-neutral-500">3 h ago</span>
+                        <span class="invisible h-2.5 w-2.5 self-start rounded-full bg-black group-data-[unread]/n:visible dark:bg-white"><span class="sr-only">Unread indicator</span></span>
+                    </button>
+                </li>
+                <li>
+                    <button type="button" data-id="stock" data-unread class="group/n flex w-full items-center gap-5 p-6 text-left data-[unread]:bg-neutral-50 dark:data-[unread]:bg-neutral-950">
+                        <span class="grid h-12 w-12 shrink-0 place-items-center rounded-full border border-neutral-200 group-data-[unread]/n:border-black group-data-[unread]/n:bg-black group-data-[unread]/n:text-white dark:border-neutral-800 dark:group-data-[unread]/n:bg-white dark:group-data-[unread]/n:text-black">
+                            <svg th:replace="~{fragments/account :: icon('M18 8a6 6 0 00-12 0c0 7-3 9-3 9h18s-3-2-3-9M13.7 21a2 2 0 01-3.4 0', 'h-5 w-5')}"></svg>
+                        </span>
+                        <span class="min-w-0 flex-1">
+                            <span class="block group-data-[unread]/n:font-semibold">Back in stock: Toyota Land Cruiser 300</span>
+                            <span class="block text-sm text-neutral-500">6 units just arrived in Port Harcourt.</span>
+                        </span>
+                        <span class="self-start text-xs text-neutral-500">Yesterday</span>
+                        <span class="invisible h-2.5 w-2.5 self-start rounded-full bg-black group-data-[unread]/n:visible dark:bg-white"><span class="sr-only">Unread indicator</span></span>
+                    </button>
+                </li>
+                <li>
+                    <button type="button" data-id="payment" class="group/n flex w-full items-center gap-5 p-6 text-left data-[unread]:bg-neutral-50 dark:data-[unread]:bg-neutral-950">
+                        <span class="grid h-12 w-12 shrink-0 place-items-center rounded-full border border-neutral-200 group-data-[unread]/n:border-black group-data-[unread]/n:bg-black group-data-[unread]/n:text-white dark:border-neutral-800 dark:group-data-[unread]/n:bg-white dark:group-data-[unread]/n:text-black">
+                            <svg th:replace="~{fragments/account :: icon('M2 5h20v14H2zM2 10h20', 'h-5 w-5')}"></svg>
+                        </span>
+                        <span class="min-w-0 flex-1">
+                            <span class="block group-data-[unread]/n:font-semibold">Payment received</span>
+                            <span class="block text-sm text-neutral-500">₦163,650,000 for order SC-245102.</span>
+                        </span>
+                        <span class="self-start text-xs text-neutral-500">12 Nov</span>
+                        <span class="invisible h-2.5 w-2.5 self-start rounded-full bg-black group-data-[unread]/n:visible dark:bg-white"><span class="sr-only">Unread indicator</span></span>
+                    </button>
+                </li>
+                <li>
+                    <button type="button" data-id="drive" class="group/n flex w-full items-center gap-5 p-6 text-left data-[unread]:bg-neutral-50 dark:data-[unread]:bg-neutral-950">
+                        <span class="grid h-12 w-12 shrink-0 place-items-center rounded-full border border-neutral-200 group-data-[unread]/n:border-black group-data-[unread]/n:bg-black group-data-[unread]/n:text-white dark:border-neutral-800 dark:group-data-[unread]/n:bg-white dark:group-data-[unread]/n:text-black">
+                            <svg th:replace="~{fragments/account :: icon('M8 2v4M16 2v4M3 6h18v15H3zM3 10h18M9 16l2 2 4-4', 'h-5 w-5')}"></svg>
+                        </span>
+                        <span class="min-w-0 flex-1">
+                            <span class="block group-data-[unread]/n:font-semibold">Test drive confirmed</span>
+                            <span class="block text-sm text-neutral-500">Porsche 911 · 20 Nov, 10:30.</span>
+                        </span>
+                        <span class="self-start text-xs text-neutral-500">10 Nov</span>
+                        <span class="invisible h-2.5 w-2.5 self-start rounded-full bg-black group-data-[unread]/n:visible dark:bg-white"><span class="sr-only">Unread indicator</span></span>
+                    </button>
+                </li>
+            </ul>
+        </main>
+    </div>
+</div>
+
+<script>
+    document.querySelector('[data-sidebar-toggle]')?.addEventListener('click', () => {
+        const root = document.documentElement;
+        const collapsed = root.dataset.collapsed !== 'true';
+        root.dataset.collapsed = String(collapsed);
+        try { localStorage.setItem('sidebar', collapsed ? 'collapsed' : 'open'); } catch (e) { /* ignore */ }
+    });
+</script>
 </body>
 </html>

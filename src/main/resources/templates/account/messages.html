@@ -1,10 +1,134 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" class="group" xmlns:th="http://www.thymeleaf.org">
 <head>
-  <meta charset="UTF-8">
-  <title>$Title$</title>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Messages | SmartCars</title>
+    <meta name="robots" content="noindex" />
+
+    <!-- Apply saved theme and sidebar state before first paint (no flash) -->
+    <script>
+        try {
+            if (localStorage.getItem('theme') === 'dark') document.documentElement.classList.add('dark');
+            if (localStorage.getItem('sidebar') === 'collapsed') document.documentElement.dataset.collapsed = 'true';
+        } catch (e) { /* ignore */ }
+    </script>
+
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7'/%3E%3Ctext x='16' y='22' font-size='15' font-family='Arial' font-weight='700' text-anchor='middle' fill='white'%3ESC%3C/text%3E%3C/svg%3E" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet" />
+
+    <!-- Load ONCE (a second copy doubles every listener) -->
+    <script th:src="@{/js/main.js}" defer></script>
+    <script th:src="@{/js/cart-store.js}" defer></script>
+    <script th:src="@{/js/pages/messages.js}" defer></script>
+    <script th:src="@{/js/prefs.js}"></script>
+
+
+    <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+    <script th:inline="none">
+        tailwind.config = {
+            darkMode: 'class',
+            future: { hoverOnlyWhenSupported: true },
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'system-ui', 'sans-serif'],
+                        display: ['"Instrument Serif"', 'Georgia', 'serif'],
+                        mono: ['"JetBrains Mono"', 'ui-monospace', 'monospace'],
+                    },
+                },
+            },
+        };
+    </script>
+    <style>
+        :focus-visible { outline: 2px solid currentColor; outline-offset: 2px; }
+        @media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition-duration: .01ms !important; } }
+    </style>
 </head>
-<body>
-$END$
+
+<body class="bg-white font-sans text-neutral-900 antialiased dark:bg-black dark:text-white">
+<a href="#main"
+   class="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[100] focus:rounded-lg focus:bg-white focus:px-4 focus:py-2 focus:text-black">
+    Skip to content
+</a>
+
+<div class="flex h-screen">
+    <aside th:replace="~{fragments/account :: sidebar}"></aside>
+
+    <div class="flex min-w-0 flex-1 flex-col">
+        <header th:replace="~{fragments/account :: topbar}"></header>
+
+        <main id="main" class="relative flex-1 overflow-y-auto p-4 sm:p-6 lg:p-8">
+
+            <h1 class="font-display text-4xl tracking-tight sm:text-5xl">Messages</h1>
+            <p class="mt-2 text-sm text-neutral-500">Chat with SmartCars support and dealerships.</p>
+
+            <div class="mt-8 grid overflow-hidden rounded-xl border border-neutral-200 dark:border-neutral-800 lg:h-[calc(100vh-17rem)] lg:min-h-[440px] lg:grid-cols-[350px_minmax(0,1fr)]">
+                <div aria-label="Conversations" class="overflow-y-auto border-b border-neutral-200 dark:border-neutral-800 lg:border-b-0 lg:border-r">
+                    <button type="button" data-thread="support" aria-pressed="true" class="flex w-full items-center gap-4 border-b border-neutral-200 dark:border-neutral-800 p-5 text-left aria-pressed:bg-neutral-100 dark:aria-pressed:bg-neutral-900">
+                        <span class="grid h-11 w-11 shrink-0 place-items-center rounded-full bg-black text-xs font-bold text-white dark:bg-white dark:text-black">SC</span>
+                        <span class="min-w-0 flex-1"><span class="block truncate text-sm font-semibold">SmartCars Support</span><span data-preview class="block truncate text-xs text-neutral-500">Your LX 600 is on the way!</span></span>
+                        <span data-when class="self-start text-xs text-neutral-500">2m</span><span data-unread class="rounded-full bg-black px-2 py-0.5 text-[11px] font-semibold text-white dark:bg-white dark:text-black">2</span>
+                    </button>
+                    <button type="button" data-thread="finance" aria-pressed="false" class="flex w-full items-center gap-4 border-b border-neutral-200 dark:border-neutral-800 p-5 text-left aria-pressed:bg-neutral-100 dark:aria-pressed:bg-neutral-900">
+                        <span class="grid h-11 w-11 shrink-0 place-items-center rounded-full bg-black text-xs font-bold text-white dark:bg-white dark:text-black">SC</span>
+                        <span class="min-w-0 flex-1"><span class="block truncate text-sm font-semibold">Finance desk</span><span data-preview class="block truncate text-xs text-neutral-500">We’ve received your documents.</span></span>
+                        <span data-when class="self-start text-xs text-neutral-500">1d</span>
+                    </button>
+                    <button type="button" data-thread="abuja" aria-pressed="false" class="flex w-full items-center gap-4 border-b border-neutral-200 dark:border-neutral-800 p-5 text-left aria-pressed:bg-neutral-100 dark:aria-pressed:bg-neutral-900">
+                        <span class="grid h-11 w-11 shrink-0 place-items-center rounded-full bg-black text-xs font-bold text-white dark:bg-white dark:text-black">SC</span>
+                        <span class="min-w-0 flex-1"><span class="block truncate text-sm font-semibold">SmartCars Abuja</span><span data-preview class="block truncate text-xs text-neutral-500">See you Thursday for the test drive.</span></span>
+                        <span data-when class="self-start text-xs text-neutral-500">3d</span>
+                    </button>
+                </div>
+
+                <section class="flex h-[520px] min-h-0 flex-col lg:h-auto">
+                    <div data-panel="support" class="flex min-h-0 flex-1 flex-col ">
+                        <div class="flex items-center gap-4 border-b border-neutral-200 dark:border-neutral-800 p-4"><span class="grid h-11 w-11 shrink-0 place-items-center rounded-full bg-black text-xs font-bold text-white dark:bg-white dark:text-black">SC</span><div><h2 class="text-sm font-semibold">SmartCars Support</h2><p class="text-xs text-neutral-500">Online · replies in ~2 min</p></div></div>
+                        <div data-messages class="flex-1 space-y-4 overflow-y-auto p-6 text-sm">
+                            <div class="w-fit max-w-[80%] rounded-2xl border px-5 py-3 rounded-bl-sm border-neutral-200 dark:border-neutral-800"><p class="whitespace-pre-wrap break-words">Hi David 👋 Thanks for your order SC-245102.</p><p class="mt-1 text-xs opacity-60">10:02</p></div>
+                            <div class="w-fit max-w-[80%] rounded-2xl border px-5 py-3 rounded-bl-sm border-neutral-200 dark:border-neutral-800"><p class="whitespace-pre-wrap break-words">Your Lexus LX 600 left our Lagos hub this morning. Expected delivery: Thursday, 10am – 2pm.</p><p class="mt-1 text-xs opacity-60">10:03</p></div>
+                            <div class="w-fit max-w-[80%] rounded-2xl border px-5 py-3 ml-auto rounded-br-sm border-black bg-black text-white dark:border-white dark:bg-white dark:text-black"><p class="whitespace-pre-wrap break-words">Great, can the driver call 30 minutes before arrival?</p><p class="mt-1 text-xs opacity-60">10:15</p></div>
+                            <div class="w-fit max-w-[80%] rounded-2xl border px-5 py-3 rounded-bl-sm border-neutral-200 dark:border-neutral-800"><p class="whitespace-pre-wrap break-words">Absolutely — noted on the delivery sheet. Your LX 600 is on the way!</p><p class="mt-1 text-xs opacity-60">10:16</p></div>
+                        </div>
+                    </div>
+                    <div data-panel="finance" class="flex min-h-0 flex-1 flex-col hidden">
+                        <div class="flex items-center gap-4 border-b border-neutral-200 dark:border-neutral-800 p-4"><span class="grid h-11 w-11 shrink-0 place-items-center rounded-full bg-black text-xs font-bold text-white dark:bg-white dark:text-black">SC</span><div><h2 class="text-sm font-semibold">Finance desk</h2><p class="text-xs text-neutral-500">Replies within a day</p></div></div>
+                        <div data-messages class="flex-1 space-y-4 overflow-y-auto p-6 text-sm">
+                            <div class="w-fit max-w-[80%] rounded-2xl border px-5 py-3 rounded-bl-sm border-neutral-200 dark:border-neutral-800"><p class="whitespace-pre-wrap break-words">We’ve received your documents.</p><p class="mt-1 text-xs opacity-60">14:20</p></div>
+                        </div>
+                    </div>
+                    <div data-panel="abuja" class="flex min-h-0 flex-1 flex-col hidden">
+                        <div class="flex items-center gap-4 border-b border-neutral-200 dark:border-neutral-800 p-4"><span class="grid h-11 w-11 shrink-0 place-items-center rounded-full bg-black text-xs font-bold text-white dark:bg-white dark:text-black">SC</span><div><h2 class="text-sm font-semibold">SmartCars Abuja</h2><p class="text-xs text-neutral-500">Dealership</p></div></div>
+                        <div data-messages class="flex-1 space-y-4 overflow-y-auto p-6 text-sm">
+                            <div class="w-fit max-w-[80%] rounded-2xl border px-5 py-3 rounded-bl-sm border-neutral-200 dark:border-neutral-800"><p class="whitespace-pre-wrap break-words">See you Thursday for the test drive.</p><p class="mt-1 text-xs opacity-60">09:40</p></div>
+                        </div>
+                    </div>
+                    <form data-composer class="flex items-center gap-3 border-t border-neutral-200 dark:border-neutral-800 p-4">
+                        <input type="file" data-file class="sr-only" tabindex="-1" aria-hidden="true" />
+                        <button type="button" data-attach aria-label="Attach a file" class="grid h-11 w-11 shrink-0 place-items-center">
+                            <svg th:replace="~{fragments/account :: icon('M21 11l-9 9a5 5 0 01-7-7l9-9a3.5 3.5 0 015 5l-9 9a2 2 0 01-3-3l8-8', 'h-[18px] w-[18px]')}"></svg>
+                        </button>
+                        <input type="text" data-text aria-label="Message" placeholder="Type a message..." autocomplete="off" class="h-11 min-w-0 flex-1 rounded-lg border border-neutral-200 dark:border-neutral-800 bg-transparent px-4 text-sm" />
+                        <button type="submit" aria-label="Send" class="grid h-11 w-11 shrink-0 place-items-center rounded-lg bg-black text-white dark:bg-white dark:text-black">
+                            <svg th:replace="~{fragments/account :: icon('M22 2L11 13M22 2l-7 20-4-9-9-4z', 'h-[18px] w-[18px]')}"></svg>
+                        </button>
+                    </form>
+                </section>
+            </div>
+        </main>
+    </div>
+</div>
+
+<script>
+    document.querySelector('[data-sidebar-toggle]')?.addEventListener('click', () => {
+        const root = document.documentElement;
+        const collapsed = root.dataset.collapsed !== 'true';
+        root.dataset.collapsed = String(collapsed);
+        try { localStorage.setItem('sidebar', collapsed ? 'collapsed' : 'open'); } catch (e) { /* ignore */ }
+    });
+</script>
 </body>
 </html>

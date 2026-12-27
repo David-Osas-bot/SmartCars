@@ -1,10 +1,183 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" class="group" xmlns:th="http://www.thymeleaf.org">
 <head>
-  <meta charset="UTF-8">
-  <title>$Title$</title>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Settings | SmartCars</title>
+    <meta name="robots" content="noindex" />
+
+    <!-- Apply saved theme and sidebar state before first paint (no flash) -->
+    <script>
+        try {
+            if (localStorage.getItem('theme') === 'dark') document.documentElement.classList.add('dark');
+            if (localStorage.getItem('sidebar') === 'collapsed') document.documentElement.dataset.collapsed = 'true';
+        } catch (e) { /* ignore */ }
+    </script>
+
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7'/%3E%3Ctext x='16' y='22' font-size='15' font-family='Arial' font-weight='700' text-anchor='middle' fill='white'%3ESC%3C/text%3E%3C/svg%3E" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet" />
+
+    <!-- Load ONCE (a second copy doubles every listener) -->
+    <script th:src="@{/js/main.js}" defer></script>
+    <script th:src="@{/js/cart-store.js}" defer></script>
+    <script th:src="@{/js/prefs.js}"></script>
+    <script th:src="@{/js/pages/settings.js}" defer></script>
+
+    <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+    <script th:inline="none">
+        tailwind.config = {
+            darkMode: 'class',
+            future: { hoverOnlyWhenSupported: true },
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'system-ui', 'sans-serif'],
+                        display: ['"Instrument Serif"', 'Georgia', 'serif'],
+                        mono: ['"JetBrains Mono"', 'ui-monospace', 'monospace'],
+                    },
+                },
+            },
+        };
+    </script>
+    <style>
+        :focus-visible { outline: 2px solid currentColor; outline-offset: 2px; }
+        @media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition-duration: .01ms !important; } }
+    </style>
 </head>
-<body>
-$END$
+
+<body class="bg-white font-sans text-neutral-900 antialiased dark:bg-black dark:text-white">
+<a href="#main"
+   class="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[100] focus:rounded-lg focus:bg-white focus:px-4 focus:py-2 focus:text-black">
+    Skip to content
+</a>
+
+<div class="relative flex h-screen overflow-hidden">
+    <aside th:replace="~{fragments/account :: sidebar}"></aside>
+
+    <div class="flex min-w-0 flex-1 flex-col">
+        <header th:replace="~{fragments/account :: topbar}"></header>
+
+        <main id="main" class="relative flex-1 overflow-y-auto p-4 sm:p-6 lg:p-8">
+
+            <h1 class="font-display text-4xl tracking-tight sm:text-5xl">Settings</h1>
+            <p class="mt-2 text-sm text-neutral-500">Security, notifications and accessibility.</p>
+
+            <div class="mt-8 grid gap-8 xl:grid-cols-2">
+                <section class="rounded-xl border border-neutral-200 dark:border-neutral-800">
+                    <h2 class="border-b border-neutral-200 dark:border-neutral-800 p-6 font-semibold">Change password</h2>
+                    <form data-password class="space-y-5 p-6 text-sm">
+                        <label class="block">Current password
+                            <span class="mt-1 flex rounded-lg border border-neutral-200 dark:border-neutral-800">
+                                <input type="password" name="current" autocomplete="current-password" required  class="h-12 min-w-0 flex-1 bg-transparent px-4" />
+                                <button type="button" data-reveal aria-label="Show current password" aria-pressed="false" class="px-4">
+                                    <svg th:replace="~{fragments/account :: icon('M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12zM12 15a3 3 0 100-6 3 3 0 000 6z', 'h-4 w-4')}"></svg>
+                                </button>
+                            </span>
+                        </label>
+                        <label class="block">New password
+                            <span class="mt-1 flex rounded-lg border border-neutral-200 dark:border-neutral-800">
+                                <input type="password" name="next" autocomplete="new-password" required minlength="8" class="h-12 min-w-0 flex-1 bg-transparent px-4" />
+                                <button type="button" data-reveal aria-label="Show new password" aria-pressed="false" class="px-4">
+                                    <svg th:replace="~{fragments/account :: icon('M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12zM12 15a3 3 0 100-6 3 3 0 000 6z', 'h-4 w-4')}"></svg>
+                                </button>
+                            </span>
+                        </label>
+                        <button type="submit" class="h-11 rounded-lg bg-black px-5 text-sm font-medium text-white dark:bg-white dark:text-black">Update password</button>
+                        <p data-password-status role="status" class="text-neutral-500"></p>
+                    </form>
+                </section>
+
+                <section class="rounded-xl border border-neutral-200 dark:border-neutral-800">
+                    <h2 class="border-b border-neutral-200 dark:border-neutral-800 p-6 font-semibold">Security</h2>
+                    <div class="p-6 text-sm">
+                        <label class="relative flex cursor-pointer items-center justify-between gap-4 border-b border-neutral-200 dark:border-neutral-800 py-4 last:border-0">
+                            <span><span class="block">Two-factor authentication</span><span class="block text-xs text-neutral-500">Require a code from your phone at sign in</span></span>
+                            <input type="checkbox" role="switch" data-pref="twoFactor"  class="peer sr-only" />
+                            <span aria-hidden="true" class="relative h-6 w-11 shrink-0 rounded-full bg-neutral-200 after:absolute after:left-0.5 after:top-0.5 after:h-5 after:w-5 after:rounded-full after:bg-white after:shadow after:transition peer-checked:bg-black peer-checked:after:translate-x-5 peer-focus-visible:outline peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 dark:bg-neutral-800 dark:peer-checked:bg-white dark:peer-checked:after:bg-black"></span>
+                        </label>
+
+                        <h3 class="mt-4 text-xs font-semibold uppercase tracking-[0.2em] text-neutral-500">Active sessions</h3>
+                        <ul>
+                            <li class="border-b border-neutral-200 dark:border-neutral-800 py-4"><p>MacBook Pro · Chrome</p><p class="text-xs text-neutral-500">Lagos · This device</p></li>
+                            <li class="flex items-center justify-between py-4">
+                                <div><p>iPhone 15 · Safari</p><p class="text-xs text-neutral-500">Lagos · 2 hours ago</p></div>
+                                <button type="button" data-end-session class="h-10 rounded-lg border border-neutral-200 dark:border-neutral-800 px-4 font-medium">Sign out</button>
+                            </li>
+                        </ul>
+                    </div>
+                </section>
+
+                <section class="rounded-xl border border-neutral-200 dark:border-neutral-800">
+                    <h2 class="border-b border-neutral-200 dark:border-neutral-800 p-6 font-semibold">Notifications</h2>
+                    <div class="px-6 py-3 text-sm">
+                        <label class="relative flex cursor-pointer items-center justify-between gap-4 border-b border-neutral-200 dark:border-neutral-800 py-4 last:border-0">
+                            <span><span class="block">Order updates</span><span class="block text-xs text-neutral-500">Email &amp; SMS</span></span>
+                            <input type="checkbox" role="switch" data-pref="orders" checked class="peer sr-only" />
+                            <span aria-hidden="true" class="relative h-6 w-11 shrink-0 rounded-full bg-neutral-200 after:absolute after:left-0.5 after:top-0.5 after:h-5 after:w-5 after:rounded-full after:bg-white after:shadow after:transition peer-checked:bg-black peer-checked:after:translate-x-5 peer-focus-visible:outline peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 dark:bg-neutral-800 dark:peer-checked:bg-white dark:peer-checked:after:bg-black"></span>
+                        </label>
+                        <label class="relative flex cursor-pointer items-center justify-between gap-4 border-b border-neutral-200 dark:border-neutral-800 py-4 last:border-0">
+                            <span><span class="block">Price-drop alerts</span><span class="block text-xs text-neutral-500">Email</span></span>
+                            <input type="checkbox" role="switch" data-pref="priceDrops" checked class="peer sr-only" />
+                            <span aria-hidden="true" class="relative h-6 w-11 shrink-0 rounded-full bg-neutral-200 after:absolute after:left-0.5 after:top-0.5 after:h-5 after:w-5 after:rounded-full after:bg-white after:shadow after:transition peer-checked:bg-black peer-checked:after:translate-x-5 peer-focus-visible:outline peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 dark:bg-neutral-800 dark:peer-checked:bg-white dark:peer-checked:after:bg-black"></span>
+                        </label>
+                        <label class="relative flex cursor-pointer items-center justify-between gap-4 border-b border-neutral-200 dark:border-neutral-800 py-4 last:border-0">
+                            <span><span class="block">Back-in-stock alerts</span><span class="block text-xs text-neutral-500">Email</span></span>
+                            <input type="checkbox" role="switch" data-pref="backInStock" checked class="peer sr-only" />
+                            <span aria-hidden="true" class="relative h-6 w-11 shrink-0 rounded-full bg-neutral-200 after:absolute after:left-0.5 after:top-0.5 after:h-5 after:w-5 after:rounded-full after:bg-white after:shadow after:transition peer-checked:bg-black peer-checked:after:translate-x-5 peer-focus-visible:outline peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 dark:bg-neutral-800 dark:peer-checked:bg-white dark:peer-checked:after:bg-black"></span>
+                        </label>
+                        <label class="relative flex cursor-pointer items-center justify-between gap-4 border-b border-neutral-200 dark:border-neutral-800 py-4 last:border-0">
+                            <span><span class="block">Newsletter &amp; offers</span><span class="block text-xs text-neutral-500">Email</span></span>
+                            <input type="checkbox" role="switch" data-pref="newsletter"  class="peer sr-only" />
+                            <span aria-hidden="true" class="relative h-6 w-11 shrink-0 rounded-full bg-neutral-200 after:absolute after:left-0.5 after:top-0.5 after:h-5 after:w-5 after:rounded-full after:bg-white after:shadow after:transition peer-checked:bg-black peer-checked:after:translate-x-5 peer-focus-visible:outline peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 dark:bg-neutral-800 dark:peer-checked:bg-white dark:peer-checked:after:bg-black"></span>
+                        </label>
+                        <label class="relative flex cursor-pointer items-center justify-between gap-4 border-b border-neutral-200 dark:border-neutral-800 py-4 last:border-0">
+                            <span><span class="block">SMS notifications</span><span class="block text-xs text-neutral-500">To 0803 412 9981</span></span>
+                            <input type="checkbox" role="switch" data-pref="sms" checked class="peer sr-only" />
+                            <span aria-hidden="true" class="relative h-6 w-11 shrink-0 rounded-full bg-neutral-200 after:absolute after:left-0.5 after:top-0.5 after:h-5 after:w-5 after:rounded-full after:bg-white after:shadow after:transition peer-checked:bg-black peer-checked:after:translate-x-5 peer-focus-visible:outline peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 dark:bg-neutral-800 dark:peer-checked:bg-white dark:peer-checked:after:bg-black"></span>
+                        </label>
+                    </div>
+                </section>
+
+                <section class="rounded-xl border border-neutral-200 dark:border-neutral-800">
+                    <h2 class="border-b border-neutral-200 dark:border-neutral-800 p-6 font-semibold">Preferences &amp; accessibility</h2>
+                    <div class="px-6 py-3 text-sm">
+                        <label class="relative flex cursor-pointer items-center justify-between gap-4 border-b border-neutral-200 dark:border-neutral-800 py-4 last:border-0">
+                            <span><span class="block">Dark mode</span><span class="block text-xs text-neutral-500">Inverted black &amp; white theme</span></span>
+                            <input type="checkbox" role="switch" data-pref="darkMode"  class="peer sr-only" />
+                            <span aria-hidden="true" class="relative h-6 w-11 shrink-0 rounded-full bg-neutral-200 after:absolute after:left-0.5 after:top-0.5 after:h-5 after:w-5 after:rounded-full after:bg-white after:shadow after:transition peer-checked:bg-black peer-checked:after:translate-x-5 peer-focus-visible:outline peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 dark:bg-neutral-800 dark:peer-checked:bg-white dark:peer-checked:after:bg-black"></span>
+                        </label>
+                        <label class="relative flex cursor-pointer items-center justify-between gap-4 border-b border-neutral-200 dark:border-neutral-800 py-4 last:border-0">
+                            <span><span class="block">Reduce motion</span><span class="block text-xs text-neutral-500">Minimise animations</span></span>
+                            <input type="checkbox" role="switch" data-pref="reduceMotion"  class="peer sr-only" />
+                            <span aria-hidden="true" class="relative h-6 w-11 shrink-0 rounded-full bg-neutral-200 after:absolute after:left-0.5 after:top-0.5 after:h-5 after:w-5 after:rounded-full after:bg-white after:shadow after:transition peer-checked:bg-black peer-checked:after:translate-x-5 peer-focus-visible:outline peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 dark:bg-neutral-800 dark:peer-checked:bg-white dark:peer-checked:after:bg-black"></span>
+                        </label>
+                        <label class="relative flex cursor-pointer items-center justify-between gap-4 border-b border-neutral-200 dark:border-neutral-800 py-4 last:border-0">
+                            <span><span class="block">Larger text</span><span class="block text-xs text-neutral-500">Increase base font size</span></span>
+                            <input type="checkbox" role="switch" data-pref="largeText"  class="peer sr-only" />
+                            <span aria-hidden="true" class="relative h-6 w-11 shrink-0 rounded-full bg-neutral-200 after:absolute after:left-0.5 after:top-0.5 after:h-5 after:w-5 after:rounded-full after:bg-white after:shadow after:transition peer-checked:bg-black peer-checked:after:translate-x-5 peer-focus-visible:outline peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 dark:bg-neutral-800 dark:peer-checked:bg-white dark:peer-checked:after:bg-black"></span>
+                        </label>
+                        <label class="flex items-center justify-between gap-4 border-b border-neutral-200 dark:border-neutral-800 py-4 last:border-0">Language
+                            <select data-pref="language" class="h-11 rounded-lg border border-neutral-200 dark:border-neutral-800 bg-white px-3 dark:bg-black"><option>English</option><option>Français</option></select>
+                        </label>
+                        <label class="flex items-center justify-between gap-4 border-b border-neutral-200 dark:border-neutral-800 py-4 last:border-0">Currency
+                            <select data-pref="currency" class="h-11 rounded-lg border border-neutral-200 dark:border-neutral-800 bg-white px-3 dark:bg-black"><option>₦ NGN</option><option>$ USD</option></select>
+                        </label>
+                    </div>
+                </section>
+            </div>
+        </main>
+    </div>
+</div>
+
+<script>
+    document.querySelector('[data-sidebar-toggle]')?.addEventListener('click', () => {
+        const root = document.documentElement;
+        const collapsed = root.dataset.collapsed !== 'true';
+        root.dataset.collapsed = String(collapsed);
+        try { localStorage.setItem('sidebar', collapsed ? 'collapsed' : 'open'); } catch (e) { /* ignore */ }
+    });
+</script>
 </body>
 </html>
